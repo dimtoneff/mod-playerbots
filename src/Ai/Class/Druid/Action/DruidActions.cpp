@@ -28,6 +28,20 @@ namespace
         target->RemoveOwnedAura(existingThorns, AURA_REMOVE_BY_CANCEL);
         return true;
     }
+
+    Aura* SwiftmendHot(PlayerbotAI* ai, Unit* target)
+    {
+        if (!target || !target->IsAlive())
+            return nullptr;
+
+        for (char const* spell : { "rejuvenation", "regrowth" })
+        {
+            Aura* hot = ai->GetAura(spell, target, false, true);
+            if (hot && hot->GetDuration() > 0)
+                return hot;
+        }
+        return nullptr;
+    }
 }
 
 std::vector<NextAction> CastAbolishPoisonAction::getAlternatives()
@@ -50,6 +64,42 @@ bool CastLifebloomOnMainTankAction::isUseful()
 
     Aura* lifebloom = botAI->GetAura("lifebloom", target, true, true);
     return !lifebloom || lifebloom->GetStackAmount() < 3 || lifebloom->GetDuration() < 2000;
+}
+
+std::vector<NextAction> CastPartySwiftmendAction::getPrerequisites()
+{
+    Unit* target = GetTarget();
+    if (target && !SwiftmendHot(botAI, target))
+        return { NextAction("rejuvenation on party") };
+
+    return {};
+}
+
+bool CastPartySwiftmendAction::isPossible()
+{
+    Unit* target = GetTarget();
+    if (!target || !target->IsAlive())
+        return false;
+
+    if (SwiftmendHot(botAI, target))
+        return HealPartyMemberAction::isPossible();
+
+    // CanCastSpell rejects AURASTATE without a HoT; only bypass to let the setup run.
+    uint32 spellId = AI_VALUE2(uint32, "spell id", "swiftmend");
+    return spellId && !bot->GetSpellHistory()->HasCooldown(spellId, 0, true) &&
+           botAI->CanCastSpell("rejuvenation", target);
+}
+
+bool CastPartySwiftmendAction::Execute(Event event)
+{
+    Unit* target = GetTarget();
+    if (!target || !target->IsAlive())
+        return false;
+
+    if (!SwiftmendHot(botAI, target))
+        return false;
+
+    return HealPartyMemberAction::Execute(event);
 }
 
 bool CastThornsAction::Execute(Event event)

@@ -318,6 +318,10 @@ public:
         : HealPartyMemberAction(botAI, "swiftmend", 15.0f, HealingManaEfficiency::MEDIUM)
     {
     }
+
+    bool isPossible() override;
+    bool Execute(Event event) override;
+    std::vector<NextAction> getPrerequisites() override;
 };
 
 class CastPartyNourishAction : public HealPartyMemberAction

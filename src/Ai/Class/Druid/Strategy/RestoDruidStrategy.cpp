@@ -27,6 +27,7 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("party member critical health",
                         {
                             NextAction("tree form",              34.1f),
+                            NextAction("rejuvenation on party",  34.05f),
                             NextAction("swiftmend on party",     34.0f),
                             NextAction("wild growth on party",   33.0f),
                             NextAction("nourish on party",       32.0f),
@@ -50,6 +51,7 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("party member low health",
                         {
                             NextAction("tree form",              21.5f),
+                            NextAction("rejuvenation on party",  21.45f),
                             NextAction("swiftmend on party",     21.4f),
                             NextAction("wild growth on party",   21.3f),
                             NextAction("nourish on party",       21.2f),
@@ -62,6 +64,7 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("party member medium health",
                         {
                             NextAction("tree form",              20.5f),
+                            NextAction("rejuvenation on party",  20.45f),
                             NextAction("swiftmend on party",     20.4f),
                             NextAction("wild growth on party",   20.3f),
                             NextAction("nourish on party",       20.2f),
