@@ -114,6 +114,7 @@ public:
         creators["judgement of wisdom"] = &PaladinTriggerFactoryInternal::judgement_of_wisdom;
         creators["judgement of light"] = &PaladinTriggerFactoryInternal::judgement_of_light;
         creators["seal"] = &PaladinTriggerFactoryInternal::seal;
+        creators["seal of fury"] = &PaladinTriggerFactoryInternal::seal_of_fury;
         creators["art of war"] = &PaladinTriggerFactoryInternal::art_of_war;
         creators["crusader aura"] = &PaladinTriggerFactoryInternal::crusader_aura;
         creators["retribution aura"] = &PaladinTriggerFactoryInternal::retribution_aura;
@@ -165,6 +166,7 @@ private:
     static Trigger* judgement_of_wisdom(PlayerbotAI* botAI) { return new JudgementOfWisdomTrigger(botAI); }
     static Trigger* judgement_of_light(PlayerbotAI* botAI) { return new JudgementOfLightTrigger(botAI); }
     static Trigger* seal(PlayerbotAI* botAI) { return new SealTrigger(botAI); }
+    static Trigger* seal_of_fury(PlayerbotAI* botAI) { return new SealOfFuryTrigger(botAI); }
     static Trigger* art_of_war(PlayerbotAI* botAI) { return new ArtOfWarTrigger(botAI); }
     static Trigger* crusader_aura(PlayerbotAI* botAI) { return new CrusaderAuraTrigger(botAI); }
     static Trigger* retribution_aura(PlayerbotAI* botAI) { return new RetributionAuraTrigger(botAI); }
@@ -226,9 +228,11 @@ public:
         creators["seal of command"] = &PaladinAiObjectContextInternal::seal_of_command;
         creators["seal of vengeance"] = &PaladinAiObjectContextInternal::seal_of_vengeance;
         creators["seal of corruption"] = &PaladinAiObjectContextInternal::seal_of_corruption;
+        creators["seal of fury"] = &PaladinAiObjectContextInternal::seal_of_fury;
         creators["divine storm"] = &PaladinAiObjectContextInternal::divine_storm;
         creators["redemption"] = &PaladinAiObjectContextInternal::redemption;
         creators["crusader strike"] = &PaladinAiObjectContextInternal::crusader_strike;
+        creators["holy strike"] = &PaladinAiObjectContextInternal::holy_strike;
         creators["crusader aura"] = &PaladinAiObjectContextInternal::crusader_aura;
         creators["seal of light"] = &PaladinAiObjectContextInternal::seal_of_light;
         creators["devotion aura"] = &PaladinAiObjectContextInternal::devotion_aura;
@@ -312,9 +316,11 @@ private:
     static Action* seal_of_command(PlayerbotAI* botAI) { return new CastSealOfCommandAction(botAI); }
     static Action* seal_of_vengeance(PlayerbotAI* botAI) { return new CastSealOfVengeanceAction(botAI); }
     static Action* seal_of_corruption(PlayerbotAI* botAI) { return new CastSealOfCorruptionAction(botAI); }
+    static Action* seal_of_fury(PlayerbotAI* botAI) { return new CastSealOfFuryAction(botAI); }
     static Action* divine_storm(PlayerbotAI* botAI) { return new CastDivineStormAction(botAI); }
     static Action* redemption(PlayerbotAI* botAI) { return new CastRedemptionAction(botAI); }
     static Action* crusader_strike(PlayerbotAI* botAI) { return new CastCrusaderStrikeAction(botAI); }
+    static Action* holy_strike(PlayerbotAI* botAI) { return new CastHolyStrikeAction(botAI); }
     static Action* crusader_aura(PlayerbotAI* botAI) { return new CastCrusaderAuraAction(botAI); }
     static Action* seal_of_light(PlayerbotAI* botAI) { return new CastSealOfLightAction(botAI); }
     static Action* devotion_aura(PlayerbotAI* botAI) { return new CastDevotionAuraAction(botAI); }

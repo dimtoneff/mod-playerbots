@@ -20,7 +20,9 @@ bool SealTrigger::IsActive()
     return !botAI->HasAura("seal of justice", target) && !botAI->HasAura("seal of command", target) &&
            !botAI->HasAura("seal of vengeance", target) && !botAI->HasAura("seal of corruption", target) &&
            !botAI->HasAura("seal of righteousness", target) && !botAI->HasAura("seal of light", target) &&
-           (!botAI->HasAura("seal of wisdom", target) || AI_VALUE2(uint8, "mana", "self target") > 70);
+           !ai::paladin::KeepsSealOfWisdom(botAI, target) &&
+           // Fury is a seal only for the pure tank, so don't let this shared trigger overwrite it.
+           !ai::paladin::PrefersSealOfFury(botAI, bot);
 }
 
 bool CrusaderAuraTrigger::IsActive()

@@ -18,6 +18,10 @@ static constexpr uint32 SPELL_HAND_OF_SALVATION = 1038;
 static constexpr uint32 SPELL_HAND_OF_FREEDOM = 1044;
 static constexpr uint32 SPELL_HAND_OF_SACRIFICE = 6940;
 
+// Sourced from mod-forever-paladin; its HolyStrike.Enable / SealOfFury.Enable switches can take them away.
+static constexpr uint32 SPELL_HOLY_STRIKE = 13953;
+static constexpr uint32 SPELL_SEAL_OF_FURY = 90080;
+
 static constexpr uint32 HOLY_SHIELD_REFRESH_MS = 2000;
 
 inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<uint32> spellIds)

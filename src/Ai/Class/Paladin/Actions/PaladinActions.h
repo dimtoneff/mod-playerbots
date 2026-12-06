@@ -9,6 +9,7 @@
 
 #include "AiObject.h"
 #include "GenericSpellActions.h"
+#include "PaladinHelper.h"
 
 // seals
 BUFF_ACTION(CastSealOfRighteousnessAction, "seal of righteousness");
@@ -18,6 +19,23 @@ BUFF_ACTION(CastSealOfWisdomAction, "seal of wisdom");
 BUFF_ACTION(CastSealOfCommandAction, "seal of command");
 BUFF_ACTION(CastSealOfVengeanceAction, "seal of vengeance");
 BUFF_ACTION(CastSealOfCorruptionAction, "seal of corruption");
+
+class CastSealOfFuryAction : public CastBuffSpellAction
+{
+public:
+    CastSealOfFuryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "seal of fury") {}
+
+    bool Execute(Event /*event*/) override
+    {
+        botAI->forceRebuff.NoteBuffWork();
+        return botAI->CastSpell(ai::paladin::SPELL_SEAL_OF_FURY, GetTarget());
+    }
+    bool isPossible() override { return botAI->CanCastSpell(ai::paladin::SPELL_SEAL_OF_FURY, GetTarget()); }
+    bool isUseful() override
+    {
+        return CastBuffSpellAction::isUseful() && !bot->HasAura(ai::paladin::SPELL_SEAL_OF_FURY);
+    }
+};
 
 // judgements
 SPELL_ACTION(CastJudgementAction, "judgement");
@@ -67,6 +85,15 @@ class CastCrusaderStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastCrusaderStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "crusader strike") {}
+};
+
+class CastHolyStrikeAction : public CastMeleeSpellAction
+{
+public:
+    CastHolyStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "holy strike") {}
+
+    bool Execute(Event /*event*/) override { return botAI->CastSpell(ai::paladin::SPELL_HOLY_STRIKE, GetTarget()); }
+    bool isPossible() override { return botAI->CanCastSpell(ai::paladin::SPELL_HOLY_STRIKE, GetTarget()); }
 };
 
 class CastSealSpellAction : public CastBuffSpellAction
