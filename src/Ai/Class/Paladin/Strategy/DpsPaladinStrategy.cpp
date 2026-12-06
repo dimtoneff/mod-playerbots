@@ -91,6 +91,7 @@ DpsPaladinStrategy::DpsPaladinStrategy(PlayerbotAI* botAI) : GenericPaladinStrat
 std::vector<NextAction> DpsPaladinStrategy::getDefaultActions()
 {
     return {
+        NextAction("holy strike", ACTION_DEFAULT + 0.7f),
         NextAction("hammer of wrath", ACTION_DEFAULT + 0.6f),
         NextAction("judgement of wisdom", ACTION_DEFAULT + 0.5f),
         NextAction("crusader strike", ACTION_DEFAULT + 0.4f),
