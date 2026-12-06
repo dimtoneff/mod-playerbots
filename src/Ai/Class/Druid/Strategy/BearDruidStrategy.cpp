@@ -18,6 +18,7 @@ public:
         creators["bash"] = &bash;
         creators["swipe (bear)"] = &swipe_bear;
         creators["lacerate"] = &lacerate;
+        creators["pulverize"] = &pulverize;
         creators["taunt spell"] = &growl; // Empty ActionNode needed to register as taunt spell
     }
 
@@ -82,6 +83,16 @@ private:
         );
     }
 
+    static ActionNode* pulverize([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "pulverize",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ { NextAction("lacerate") }
+        );
+    }
+
     static ActionNode* growl([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
@@ -125,6 +136,9 @@ void BearDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(new TriggerNode(
         "mangle (bear)", { NextAction("mangle (bear)", 17.5f) }
+    ));
+    triggers.push_back(new TriggerNode(
+        "pulverize", { NextAction("pulverize", ACTION_HIGH - 2.4f) }
     ));
     triggers.push_back(new TriggerNode(
         "faerie fire (feral)", { NextAction("faerie fire (feral)", 17.0f) }

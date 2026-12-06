@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_DRUIDBEARACTIONS_H
 #define PLAYERBOTS_DRUIDBEARACTIONS_H
 
+#include "DruidTriggers.h"
 #include "GenericSpellActions.h"
 #include "ReachTargetActions.h"
 
@@ -66,6 +67,15 @@ class CastLacerateAction : public CastMeleeSpellAction
 {
 public:
     CastLacerateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "lacerate") {}
+};
+
+class CastPulverizeAction : public CastMeleeSpellAction
+{
+public:
+    CastPulverizeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "pulverize") {}
+
+    bool Execute(Event /*event*/) override { return botAI->CastSpell(SPELL_PULVERIZE, GetTarget()); }
+    bool isPossible() override { return botAI->CanCastSpell(SPELL_PULVERIZE, GetTarget()); }
 };
 
 class CastBashOnEnemyHealerAction : public CastSpellOnEnemyHealerAction

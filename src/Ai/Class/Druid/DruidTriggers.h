@@ -18,6 +18,7 @@
 #include <set>
 
 inline constexpr uint32 AURA_OMEN_OF_CLARITY = 16864;
+inline constexpr uint32 SPELL_PULVERIZE = 24042;
 inline constexpr uint32 SPELL_TREE_OF_LIFE = 33891;
 
 class PlayerbotAI;
@@ -327,7 +328,7 @@ public:
         if (!target || !target->IsAlive() || !target->IsInWorld())
             return false;
 
-        Aura* lacerate = botAI->GetAura("lacerate", target, false, false);
+        Aura* lacerate = botAI->GetAura("lacerate", target, true, false);
         if (!lacerate)
             return true;
 
@@ -335,6 +336,28 @@ public:
             return true;
 
         return lacerate->GetDuration() <= 6000;
+    }
+};
+
+class PulverizeTrigger : public DebuffTrigger
+{
+public:
+    PulverizeTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "pulverize") {}
+
+    bool IsActive() override
+    {
+        if (!bot->IsInCombat() || !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr))
+            return false;
+
+        if (!bot->HasSpell(SPELL_PULVERIZE))
+            return false;
+
+        Unit* target = GetTarget();
+        if (!target || !target->IsAlive() || !target->IsInWorld())
+            return false;
+
+        Aura* lacerate = botAI->GetAura("lacerate", target, true, false, 5);
+        return lacerate != nullptr;
     }
 };
 
