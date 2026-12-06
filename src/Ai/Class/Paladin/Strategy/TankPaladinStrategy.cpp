@@ -78,10 +78,10 @@ TankPaladinStrategy::TankPaladinStrategy(PlayerbotAI* botAI) : GenericPaladinStr
 std::vector<NextAction> TankPaladinStrategy::getDefaultActions()
 {
     return {
+        NextAction("holy strike", ACTION_DEFAULT + 0.7f),
         NextAction("shield of righteousness", ACTION_DEFAULT + 0.6f),
         NextAction("hammer of the righteous", ACTION_DEFAULT + 0.5f),
         NextAction("judgement of wisdom", ACTION_DEFAULT + 0.4f),
-        NextAction("holy strike", ACTION_DEFAULT + 0.3f),
         NextAction("melee", ACTION_DEFAULT)
     };
 }
