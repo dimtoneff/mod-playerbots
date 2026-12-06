@@ -9,10 +9,36 @@
 
 #include "CureTriggers.h"
 #include "GenericTriggers.h"
+#include "PaladinHelper.h"
+#include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "SharedDefines.h"
 #include "Unit.h"
 
-class PlayerbotAI;
+namespace ai::paladin
+{
+// Lives here because the paladin class trigger needs it; Fury counts as a seal only for the pure tank.
+inline bool PrefersSealOfFury(PlayerbotAI* botAI, Player* bot)
+{
+    if (!bot->HasSpell(SPELL_SEAL_OF_FURY))
+        return false;
+
+    if (!PlayerbotAI::IsTank(bot) || !(PlayerbotAI::IsMainTank(bot) || PlayerbotAI::IsAssistTank(bot)))
+        return false;
+
+    for (char const* strategy : { "ret", "offheal", "holy" })
+        if (botAI->HasStrategy(strategy, BOT_STATE_COMBAT))
+            return false;
+
+    return true;
+}
+
+inline bool KeepsSealOfWisdom(PlayerbotAI* botAI, Unit* target)
+{
+    return botAI->HasAura("seal of wisdom", target) &&
+           botAI->GetAiObjectContext()->GetValue<uint8>("mana", "self target")->Get() <= 70;
+}
+}
 
 class HolyShieldTrigger : public BuffTrigger
 {
@@ -39,6 +65,26 @@ public:
     SealTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "seal") {}
 
     bool IsActive() override;
+};
+
+class SealOfFuryTrigger : public BuffTrigger
+{
+public:
+    SealOfFuryTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "seal of fury") {}
+
+    bool IsActive() override
+    {
+        if (!ai::paladin::PrefersSealOfFury(botAI, bot))
+            return false;
+
+        if (bot->HasAura(ai::paladin::SPELL_SEAL_OF_FURY))
+            return false;
+
+        if (ai::paladin::KeepsSealOfWisdom(botAI, GetTarget()))
+            return false;
+
+        return true;
+    }
 };
 
 // judgements

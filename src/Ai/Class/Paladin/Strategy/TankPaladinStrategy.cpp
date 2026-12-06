@@ -15,6 +15,7 @@ public:
         creators["seal of corruption"] = &seal_of_corruption;
         creators["seal of vengeance"] = &seal_of_vengeance;
         creators["seal of command"] = &seal_of_command;
+        creators["seal of fury"] = &seal_of_fury;
         creators["hand of reckoning"] = &hand_of_reckoning;
         creators["taunt spell"] = &hand_of_reckoning;
     }
@@ -24,6 +25,15 @@ private:
     {
         return new ActionNode(
             "seal of command",
+            /*P*/ {},
+            /*A*/ { NextAction("seal of corruption") },
+            /*C*/ {}
+        );
+    }
+    static ActionNode* seal_of_fury([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "seal of fury",
             /*P*/ {},
             /*A*/ { NextAction("seal of corruption") },
             /*C*/ {}
@@ -71,6 +81,7 @@ std::vector<NextAction> TankPaladinStrategy::getDefaultActions()
         NextAction("shield of righteousness", ACTION_DEFAULT + 0.6f),
         NextAction("hammer of the righteous", ACTION_DEFAULT + 0.5f),
         NextAction("judgement of wisdom", ACTION_DEFAULT + 0.4f),
+        NextAction("holy strike", ACTION_DEFAULT + 0.3f),
         NextAction("melee", ACTION_DEFAULT)
     };
 }
@@ -85,6 +96,11 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             {
                 NextAction("seal of corruption", ACTION_HIGH)
             }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "seal of fury", { NextAction("seal of fury", ACTION_HIGH + 0.3f) }
         )
     );
     triggers.push_back(
