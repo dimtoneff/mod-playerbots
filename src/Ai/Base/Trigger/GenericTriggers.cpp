@@ -247,6 +247,24 @@ bool SpellCanBeCastTrigger::IsActive()
     return target && botAI->CanCastSpell(spell, target);
 }
 
+bool CannibalizeTrigger::IsActive()
+{
+    if (bot->IsInCombat() || bot->isMoving())
+        return false;
+
+    Player* master = botAI->GetMaster();
+    if (master && (master->isMoving() || master->IsInCombat()))
+        return false;
+
+    bool const lowHealth = AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.MediumHealth;
+    bool const lowMana = AI_VALUE2(bool, "has mana", "self target") &&
+                         AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.LowMana;
+    if (!lowHealth && !lowMana)
+        return false;
+
+    return SpellCanBeCastTrigger::IsActive();
+}
+
 bool SpellNoCooldownTrigger::IsActive()
 {
     uint32 spellId = AI_VALUE2(uint32, "spell id", name);
@@ -332,6 +350,8 @@ bool GenericBoostTrigger::IsActive()
 
     return AI_VALUE(uint8, "balance") <= balance;
 }
+
+bool InCombatTrigger::IsActive() { return bot->IsInCombat(); }
 
 bool HealerShouldAttackTrigger::IsActive()
 {

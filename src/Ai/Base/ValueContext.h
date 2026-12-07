@@ -120,6 +120,7 @@ public:
         creators["nearest friendly players"] = &ValueContext::nearest_friendly_players;
         creators["closest friendly players"] = &ValueContext::closest_friendly_players;
         creators["nearest enemy players"] = &ValueContext::nearest_enemy_players;
+        creators["stealthed enemy nearby"] = &ValueContext::stealthed_enemy_nearby;
         creators["possible targets"] = &ValueContext::possible_targets;
         creators["possible targets no los"] = &ValueContext::possible_targets_no_los;
         creators["possible triggers"] = &ValueContext::possible_triggers;
@@ -437,6 +438,7 @@ private:
         return new NearestFriendlyPlayersValue(botAI, INTERACTION_DISTANCE);
     }
     static UntypedValue* nearest_enemy_players(PlayerbotAI* botAI) { return new NearestEnemyPlayersValue(botAI); }
+    static UntypedValue* stealthed_enemy_nearby(PlayerbotAI* botAI) { return new StealthedEnemyNearbyValue(botAI); }
     static UntypedValue* nearest_corpses(PlayerbotAI* botAI) { return new NearestCorpsesValue(botAI); }
     static UntypedValue* possible_rpg_targets(PlayerbotAI* botAI) { return new PossibleRpgTargetsValue(botAI); }
     static UntypedValue* possible_new_rpg_targets(PlayerbotAI* botAI) { return new PossibleNewRpgTargetsValue(botAI); }

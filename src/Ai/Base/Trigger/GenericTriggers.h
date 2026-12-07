@@ -172,8 +172,18 @@ protected:
 class SpellCanBeCastTrigger : public SpellTrigger
 {
 public:
-    SpellCanBeCastTrigger(PlayerbotAI* botAI, std::string const spell) : SpellTrigger(botAI, spell) {}
+    SpellCanBeCastTrigger(PlayerbotAI* botAI, std::string const spell, int32 checkInterval = 1)
+        : SpellTrigger(botAI, spell, checkInterval) {}
 
+    bool IsActive() override;
+};
+
+class CannibalizeTrigger : public SpellCanBeCastTrigger
+{
+public:
+    CannibalizeTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "cannibalize", 2 * IN_MILLISECONDS) {}
+
+    std::string const GetTargetName() override { return "self target"; }
     bool IsActive() override;
 };
 
@@ -449,6 +459,14 @@ public:
 
 protected:
     float balance;
+};
+
+class InCombatTrigger : public Trigger
+{
+public:
+    InCombatTrigger(PlayerbotAI* botAI) : Trigger(botAI, "in combat") {}
+
+    bool IsActive() override;
 };
 
 class HealerShouldAttackTrigger : public Trigger

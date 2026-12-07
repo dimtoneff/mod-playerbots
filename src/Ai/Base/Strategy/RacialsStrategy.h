@@ -7,7 +7,7 @@
 #ifndef PLAYERBOTS_RACIALSSTRATEGY_H
 #define PLAYERBOTS_RACIALSSTRATEGY_H
 
-#include "Strategy.h"
+#include "NonCombatStrategy.h"
 
 class PlayerbotAI;
 
@@ -17,6 +17,24 @@ public:
     RacialsStrategy(PlayerbotAI* botAI);
 
     std::string const getName() override { return "racials"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+};
+
+class RacialsNonCombatStrategy : public NonCombatStrategy
+{
+public:
+    RacialsNonCombatStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
+
+    std::string const getName() override { return "racials noncombat"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+};
+
+class RacialsPvpStrategy : public NonCombatStrategy
+{
+public:
+    RacialsPvpStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
+
+    std::string const getName() override { return "racials pvp"; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

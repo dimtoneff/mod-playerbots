@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_ENEMYPLAYERVALUE_H
 #define PLAYERBOTS_ENEMYPLAYERVALUE_H
 
+#include "NearestUnitsValue.h"
 #include "PlayerbotAIConfig.h"
 #include "PossibleTargetsValue.h"
 #include "TargetValue.h"
@@ -23,6 +24,19 @@ public:
     }
 
 public:
+    bool AcceptUnit(Unit* unit) override;
+};
+
+class StealthedEnemyNearbyValue : public NearestUnitsValue
+{
+public:
+    StealthedEnemyNearbyValue(PlayerbotAI* botAI, float range = 30.0f)
+        : NearestUnitsValue(botAI, "stealthed enemy nearby", range, false, 4 * IN_MILLISECONDS)
+    {
+    }
+
+protected:
+    void FindUnits(std::list<Unit*>& targets) override;
     bool AcceptUnit(Unit* unit) override;
 };
 

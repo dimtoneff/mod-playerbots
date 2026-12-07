@@ -69,6 +69,11 @@ public:
         creators["healer low mana"] = &TriggerContext::HealerLowMana;
 
         creators["generic boost"] = &TriggerContext::generic_boost;
+        creators["in combat"] = &TriggerContext::in_combat;
+        creators["generic boost and in combat"] = &TriggerContext::generic_boost_and_in_combat;
+        creators["stealth nearby"] = &TriggerContext::stealth_nearby;
+        creators["cannibalize"] = &TriggerContext::cannibalize;
+        creators["shatter curse"] = &TriggerContext::shatter_curse;
         creators["loss of control"] = &TriggerContext::loss_of_control;
         creators["fear charm sleep"] = &TriggerContext::fear_charm_sleep;
         creators["fear sleep sap"] = &TriggerContext::fear_sleep_sap;
@@ -390,6 +395,17 @@ private:
         return new PartyMemberAlmostFullHealthTrigger(botAI);
     }
     static Trigger* generic_boost(PlayerbotAI* botAI) { return new GenericBoostTrigger(botAI); }
+    static Trigger* in_combat(PlayerbotAI* botAI) { return new InCombatTrigger(botAI); }
+    static Trigger* generic_boost_and_in_combat(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "generic boost", "in combat");
+    }
+    static Trigger* stealth_nearby(PlayerbotAI* botAI) { return new StealthNearbyTrigger(botAI); }
+    static Trigger* cannibalize(PlayerbotAI* botAI) { return new CannibalizeTrigger(botAI); }
+    static Trigger* shatter_curse(PlayerbotAI* botAI)
+    {
+        return new NeedCureTrigger(botAI, "shatter curse", DISPEL_CURSE);
+    }
     static Trigger* loss_of_control(PlayerbotAI* botAI) { return new LossOfControlTrigger(botAI); }
     static Trigger* fear_charm_sleep(PlayerbotAI* botAI) { return new FearCharmSleepTrigger(botAI); }
     static Trigger* fear_sleep_sap(PlayerbotAI* botAI) { return new FearSleepSapTrigger(botAI); }

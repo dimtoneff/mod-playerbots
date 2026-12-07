@@ -176,6 +176,12 @@ public:
         creators["every man for himself"] = &ActionContext::every_man_for_himself;
         creators["will of the forsaken"] = &ActionContext::will_of_the_forsaken;
         creators["stoneform"] = &ActionContext::stoneform;
+        creators["cannibalize"] = &ActionContext::cannibalize;
+        creators["perception"] = &ActionContext::perception;
+        creators["elune's light"] = &ActionContext::elunes_light;
+        creators["eureka!"] = &ActionContext::eureka;
+        creators["shatter curse"] = &ActionContext::shatter_curse;
+        creators["rapid regeneration"] = &ActionContext::rapid_regeneration;
         creators["escape artist"] = &ActionContext::escape_artist;
         creators["use trinket"] = &ActionContext::use_trinket;
         creators["auto talents"] = &ActionContext::auto_talents;
@@ -388,6 +394,12 @@ private:
     static Action* every_man_for_himself(PlayerbotAI* botAI) { return new CastEveryManForHimselfAction(botAI); }
     static Action* will_of_the_forsaken(PlayerbotAI* botAI) { return new CastWillOfTheForsakenAction(botAI); }
     static Action* stoneform(PlayerbotAI* botAI) { return new CastStoneformAction(botAI); }
+    static Action* cannibalize(PlayerbotAI* botAI) { return new CastCannibalizeAction(botAI); }
+    static Action* perception(PlayerbotAI* botAI) { return new CastPerceptionAction(botAI); }
+    static Action* elunes_light(PlayerbotAI* botAI) { return new CastElunesLightAction(botAI); }
+    static Action* eureka(PlayerbotAI* botAI) { return new CastEurekaAction(botAI); }
+    static Action* shatter_curse(PlayerbotAI* botAI) { return new CastShatterCurseAction(botAI); }
+    static Action* rapid_regeneration(PlayerbotAI* botAI) { return new CastRapidRegenerationAction(botAI); }
     static Action* escape_artist(PlayerbotAI* botAI) { return new CastEscapeArtistAction(botAI); }
     static Action* use_trinket(PlayerbotAI* botAI) { return new UseTrinketAction(botAI); }
     static Action* auto_talents(PlayerbotAI* botAI) { return new AutoSetTalentsAction(botAI); }

@@ -18,11 +18,44 @@ namespace
     constexpr uint32 SPELL_WILL_OF_THE_FORSAKEN = 7744;
     constexpr uint32 SPELL_STONEFORM = 20594;
     constexpr uint32 SPELL_ESCAPE_ARTIST = 20589;
+    constexpr uint32 SPELL_PERCEPTION = 20600;
+    constexpr uint32 SPELL_ELUNES_LIGHT = 90101;
+    constexpr uint32 SPELL_EUREKA = 90103;
+    constexpr uint32 SPELL_SHATTER_CURSE = 90105;
+    constexpr uint32 SPELL_RAPID_REGENERATION = 90111;
+    constexpr uint32 SPELL_CANNIBALIZE = 20577;
+
+    void AddPerceptionTriggerNode(PlayerbotAI* botAI, std::vector<TriggerNode*>& triggers)
+    {
+        if (!botAI->GetBot()->HasSpell(SPELL_PERCEPTION))
+            return;
+
+        triggers.push_back(new TriggerNode(
+            "stealth nearby", { NextAction("perception", ACTION_NORMAL + 5) }));
+    }
 }
 
 RacialsStrategy::RacialsStrategy(PlayerbotAI* botAI) : Strategy(botAI)
 {
     // No custom ActionNodeFactory needed
+}
+
+void RacialsNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+{
+    // Intentionally replaces the base body: base nodes come from the "nc" strategy, chaining would duplicate them.
+    Player* bot = botAI->GetBot();
+
+    if (bot->HasSpell(SPELL_CANNIBALIZE))
+    {
+        triggers.push_back(new TriggerNode(
+            "cannibalize", { NextAction("cannibalize", 4.25f) }));
+    }
+}
+
+void RacialsPvpStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+{
+    // Intentionally replaces the base body: base nodes come from the "nc" strategy, chaining would duplicate them.
+    AddPerceptionTriggerNode(botAI, triggers);
 }
 
 void RacialsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -82,6 +115,32 @@ void RacialsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     {
         triggers.push_back(new TriggerNode(
             "movement impaired", { NextAction("escape artist", ACTION_EMERGENCY + 1) }));
+    }
+
+    AddPerceptionTriggerNode(botAI, triggers);
+
+    if (bot->HasSpell(SPELL_ELUNES_LIGHT))
+    {
+        triggers.push_back(new TriggerNode(
+            "generic boost and in combat", { NextAction("elune's light", ACTION_NORMAL + 5) }));
+    }
+
+    if (bot->HasSpell(SPELL_EUREKA))
+    {
+        triggers.push_back(new TriggerNode(
+            "generic boost and in combat", { NextAction("eureka!", ACTION_NORMAL + 5) }));
+    }
+
+    if (bot->HasSpell(SPELL_SHATTER_CURSE))
+    {
+        triggers.push_back(new TriggerNode(
+            "shatter curse", { NextAction("shatter curse", ACTION_DISPEL) }));
+    }
+
+    if (bot->HasSpell(SPELL_RAPID_REGENERATION))
+    {
+        triggers.push_back(new TriggerNode(
+            "medium health", { NextAction("rapid regeneration", ACTION_LIGHT_HEAL + 5.0f) }));
     }
 
     if (botAI->HasSpell("blood fury"))

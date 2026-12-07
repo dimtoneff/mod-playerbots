@@ -5,7 +5,10 @@
  */
 
 #include "EnemyPlayerValue.h"
+#include "CellImpl.h"
 #include "CombatManager.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "Playerbots.h"
 #include "PvpValues.h"
 #include "ServerFacade.h"
@@ -35,6 +38,32 @@ bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
     }
 
     return false;
+}
+
+void StealthedEnemyNearbyValue::FindUnits(std::list<Unit*>& targets)
+{
+    Acore::AnyUnitInObjectRangeCheck u_check(bot, range);
+    Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(bot, targets, u_check);
+    Cell::VisitObjects(bot, searcher, range);
+}
+
+bool StealthedEnemyNearbyValue::AcceptUnit(Unit* unit)
+{
+    Player* player = unit->ToPlayer();
+    if (!player || !bot->InSamePhase(player))
+        return false;
+
+    bool const inPvpInstance = bot->InBattleground() || bot->InArena();
+    bool opposing;
+    if (inPvpInstance)
+        opposing = player->GetBgTeamId() != bot->GetBgTeamId();
+    else if (player->IsFFAPvP() && bot->IsFFAPvP())
+        // Core hostility covers group and duel: a plain groupmate is friendly, a duel opponent hostile.
+        opposing = player != botAI->GetMaster() && bot->IsHostileTo(player);
+    else
+        opposing = botAI->IsOpposing(player);
+
+    return opposing && (player->IsPvP() || player->IsFFAPvP()) && player->HasStealthAura();
 }
 
 Unit* EnemyPlayerValue::Calculate()

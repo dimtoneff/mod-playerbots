@@ -27,6 +27,14 @@ public:
     bool IsActive() override;
 };
 
+class StealthNearbyTrigger : public Trigger
+{
+public:
+    StealthNearbyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "stealth nearby", 2 * IN_MILLISECONDS) {}
+
+    bool IsActive() override;
+};
+
 class PlayerHasNoFlag : public Trigger
 {
 public:

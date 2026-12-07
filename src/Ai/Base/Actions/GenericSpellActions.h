@@ -318,6 +318,36 @@ public:
     CastBerserkingAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "berserking") {}
 };
 
+class CastPerceptionAction : public CastBuffSpellAction
+{
+public:
+    CastPerceptionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "perception") {}
+};
+
+class CastElunesLightAction : public CastBuffSpellAction
+{
+public:
+    CastElunesLightAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "elune's light") {}
+};
+
+class CastEurekaAction : public CastBuffSpellAction
+{
+public:
+    CastEurekaAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "eureka!") {}
+};
+
+class CastShatterCurseAction : public CastBuffSpellAction
+{
+public:
+    CastShatterCurseAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shatter curse") {}
+};
+
+class CastRapidRegenerationAction : public CastHealingSpellAction
+{
+public:
+    CastRapidRegenerationAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "rapid regeneration") {}
+};
+
 class CastEveryManForHimselfAction : public CastSpellAction
 {
 public:
@@ -340,6 +370,14 @@ class CastStoneformAction : public CastSpellAction
 {
 public:
     CastStoneformAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "stoneform") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+};
+
+class CastCannibalizeAction : public CastSpellAction
+{
+public:
+    CastCannibalizeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "cannibalize") {}
 
     std::string const GetTargetName() override { return "self target"; }
 };

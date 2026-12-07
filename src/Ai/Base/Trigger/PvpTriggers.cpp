@@ -11,6 +11,8 @@
 #include "BattlegroundWS.h"
 #include "GameObject.h"
 #include "ObjectAccessor.h"
+#include "Player.h"
+#include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "PvpValues.h"
 #include "ServerFacade.h"
@@ -36,6 +38,21 @@ BattlegroundTypeId RealBgType(Player* bot)
 }  // namespace
 
 bool EnemyPlayerNear::IsActive() { return AI_VALUE(Unit*, "enemy player target"); }
+
+bool StealthNearbyTrigger::IsActive()
+{
+    if (!bot->InBattleground() && !bot->InArena() && !bot->IsPvP() && !bot->IsFFAPvP())
+        return false;
+
+    if (sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId()))
+        return false;
+
+    uint32 spellId = AI_VALUE2(uint32, "spell id", "perception");
+    if (!spellId || bot->GetSpellHistory()->HasCooldown(spellId))
+        return false;
+
+    return !AI_VALUE(GuidVector, "stealthed enemy nearby").empty();
+}
 
 bool PlayerHasNoFlag::IsActive()
 {
