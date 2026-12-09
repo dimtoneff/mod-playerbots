@@ -437,6 +437,7 @@ bool PlayerbotAIConfig::Initialize()
 
     // Bracket defaults (below) derive from randomBotMaxLevel, so this must run after it is read.
     LoadRandomBotLevelConfig();
+    LoadForeverPaladinConfig();
 
     RandomBotTeleLowerLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleLowerLevel", 1);
     RandomBotTeleHigherLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleHigherLevel", 3);
@@ -827,6 +828,17 @@ bool PlayerbotAIConfig::Initialize()
     LOG_INFO("server.loading", "---------------------------------------");
 
     return true;
+}
+
+// Keys owned by mod_forever_paladin.conf; cached here so bot code never calls sConfigMgr at runtime.
+void PlayerbotAIConfig::LoadForeverPaladinConfig()
+{
+    ForeverHolyStrikeEnabled = sConfigMgr->GetOption<bool>("ForeverPaladin.HolyStrike.Enable", true, false);
+    ForeverHolyStrikeLevel =
+        static_cast<uint8>(sConfigMgr->GetOption<uint32>("ForeverPaladin.HolyStrike.Level", 6, false));
+    ForeverSealOfFuryEnabled = sConfigMgr->GetOption<bool>("ForeverPaladin.SealOfFury.Enable", true, false);
+    ForeverSealOfFuryLevel =
+        static_cast<uint8>(sConfigMgr->GetOption<uint32>("ForeverPaladin.SealOfFury.Level", 10, false));
 }
 
 // Loads Playerbots.LevelBrackets.* and Playerbots.ResetBotLevel.* (see RandomBotLevelMgr). Also

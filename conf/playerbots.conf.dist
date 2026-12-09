@@ -515,6 +515,10 @@ Playerbots.AutoGreaterBlessings = 2
 # Default: 60
 Playerbots.BlessingRefreshThresholdSeconds = 60
 
+# ForeverPaladin.* keys are owned by mod_forever_paladin.conf; do not set them in this file.
+# Playerbots only reads them (cached at load/reload, missing-key logging off).
+# Defaults mirror the module: HolyStrike Enable=true Level=6, SealOfFury Enable=true Level=10.
+
 # Enable bots to use group reagent buffs: Gift of the Wild, Arcane Brilliance,
 # Prayer of Fortitude, Prayer of Spirit, and Prayer of Shadow Protection.
 # 0 = disabled

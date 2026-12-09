@@ -1119,6 +1119,7 @@ public:
             return;
 
         sPlayerbotAIConfig.LoadRandomBotLevelConfig();
+        sPlayerbotAIConfig.LoadForeverPaladinConfig();
         RandomBotLevelMgr::instance().LoadConfig();
         LOG_INFO("playerbots", "[RandomBotLevelMgr] Level management config reloaded.");
     }

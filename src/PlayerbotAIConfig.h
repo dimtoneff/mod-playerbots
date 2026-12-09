@@ -98,6 +98,7 @@ public:
 
     bool Initialize();
     void LoadRandomBotLevelConfig();
+    void LoadForeverPaladinConfig();
     bool IsInRandomAccountList(uint32 id);
     bool IsInRandomQuestItemList(uint32 id);
     bool IsPvpProhibited(uint32 zoneId, uint32 areaId);
@@ -521,6 +522,10 @@ public:
     uint32 ResetBotLevelPlayedTimeCheckFrequency;
     bool ResetBotLevelIgnoreGuildWithRealPlayers;
     std::vector<std::string> ResetBotLevelExcludeNames;
+    bool ForeverHolyStrikeEnabled = true;
+    uint8 ForeverHolyStrikeLevel = 6;
+    bool ForeverSealOfFuryEnabled = true;
+    uint8 ForeverSealOfFuryLevel = 10;
 
 private:
     PlayerbotAIConfig() = default;

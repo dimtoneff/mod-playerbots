@@ -19,6 +19,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"
+#include "PaladinHelper.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotFactory.h"
 #include "PlayerbotGuildMgr.h"
@@ -513,6 +514,7 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
 
     PlayerbotsMgr::instance().AddPlayerbotData(bot, true);
     playerBots[bot->GetGUID()] = bot;
+    ai::paladin::LearnForeverPaladinSpells(bot);
 
     OnBotLoginInternal(bot);
 

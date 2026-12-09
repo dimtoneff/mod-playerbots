@@ -23,6 +23,7 @@
 #include "Log.h"
 #include "LootMgr.h"
 #include "ObjectMgr.h"
+#include "PaladinHelper.h"
 #include "PerfMonitor.h"
 #include "PetDefines.h"
 #include "Player.h"
@@ -3621,6 +3622,7 @@ void PlayerbotFactory::InitClassSpells()
                 bot->learnSpell(7328, false);  // Redemption
             if (level >= 20)
                 bot->learnSpell(5502, false); // Sense Undead
+            ai::paladin::LearnForeverPaladinSpells(bot);
             break;
         case CLASS_ROGUE:
             bot->learnSpell(1752, true);

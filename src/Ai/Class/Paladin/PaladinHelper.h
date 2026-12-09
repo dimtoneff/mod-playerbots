@@ -8,6 +8,8 @@
 #define PLAYERBOTS_PALADINHELPER_H
 
 #include "Player.h"
+#include "PlayerbotAIConfig.h"
+#include "SpellMgr.h"
 #include "Unit.h"
 #include <initializer_list>
 
@@ -23,6 +25,24 @@ static constexpr uint32 SPELL_HOLY_STRIKE = 13953;
 static constexpr uint32 SPELL_SEAL_OF_FURY = 90080;
 
 static constexpr uint32 HOLY_SHIELD_REFRESH_MS = 2000;
+
+inline void LearnForeverPaladinSpells(Player* bot)
+{
+    if (!bot || bot->getClass() != CLASS_PALADIN)
+        return;
+
+    // 90080 only exists when mod-forever-paladin SQL is installed; 13953 is stock DBC so cannot serve as marker.
+    if (!sSpellMgr->GetSpellInfo(SPELL_SEAL_OF_FURY))
+        return;
+
+    if (sPlayerbotAIConfig.ForeverHolyStrikeEnabled && bot->GetLevel() >= sPlayerbotAIConfig.ForeverHolyStrikeLevel
+        && !bot->HasSpell(SPELL_HOLY_STRIKE))
+        bot->learnSpell(SPELL_HOLY_STRIKE, false);
+
+    if (sPlayerbotAIConfig.ForeverSealOfFuryEnabled && bot->GetLevel() >= sPlayerbotAIConfig.ForeverSealOfFuryLevel
+        && !bot->HasSpell(SPELL_SEAL_OF_FURY))
+        bot->learnSpell(SPELL_SEAL_OF_FURY, false);
+}
 
 inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<uint32> spellIds)
 {
