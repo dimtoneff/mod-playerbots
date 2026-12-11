@@ -141,6 +141,7 @@ public:
         creators["aimed shot"] = &HunterAiObjectContextInternal::aimed_shot;
         creators["chimera shot"] = &HunterAiObjectContextInternal::chimera_shot;
         creators["arcane shot"] = &HunterAiObjectContextInternal::arcane_shot;
+        creators["summon hawk"] = &HunterAiObjectContextInternal::summon_hawk;
         creators["concussive shot"] = &HunterAiObjectContextInternal::concussive_shot;
         creators["distracting shot"] = &HunterAiObjectContextInternal::distracting_shot;
         creators["multi-shot"] = &HunterAiObjectContextInternal::multi_shot;
@@ -206,6 +207,7 @@ private:
     static Action* aimed_shot(PlayerbotAI* botAI) { return new CastAimedShotAction(botAI); }
     static Action* chimera_shot(PlayerbotAI* botAI) { return new CastChimeraShotAction(botAI); }
     static Action* arcane_shot(PlayerbotAI* botAI) { return new CastArcaneShotAction(botAI); }
+    static Action* summon_hawk(PlayerbotAI* botAI) { return new CastSummonHawkAction(botAI); }
     static Action* concussive_shot(PlayerbotAI* botAI) { return new CastConcussiveShotAction(botAI); }
     static Action* distracting_shot(PlayerbotAI* botAI) { return new CastDistractingShotAction(botAI); }
     static Action* multi_shot(PlayerbotAI* botAI) { return new CastMultiShotAction(botAI); }

@@ -1120,6 +1120,8 @@ public:
 
         sPlayerbotAIConfig.LoadRandomBotLevelConfig();
         sPlayerbotAIConfig.LoadForeverPaladinConfig();
+        sPlayerbotAIConfig.LoadForeverDruidConfig();
+        sPlayerbotAIConfig.LoadForeverRacialsConfig();
         RandomBotLevelMgr::instance().LoadConfig();
         LOG_INFO("playerbots", "[RandomBotLevelMgr] Level management config reloaded.");
     }

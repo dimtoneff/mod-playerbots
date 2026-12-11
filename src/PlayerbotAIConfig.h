@@ -99,6 +99,8 @@ public:
     bool Initialize();
     void LoadRandomBotLevelConfig();
     void LoadForeverPaladinConfig();
+    void LoadForeverDruidConfig();
+    void LoadForeverRacialsConfig();
     bool IsInRandomAccountList(uint32 id);
     bool IsInRandomQuestItemList(uint32 id);
     bool IsPvpProhibited(uint32 zoneId, uint32 areaId);
@@ -526,6 +528,16 @@ public:
     uint8 ForeverHolyStrikeLevel = 6;
     bool ForeverSealOfFuryEnabled = true;
     uint8 ForeverSealOfFuryLevel = 10;
+    bool ForeverPulverizeEnabled = true;
+    uint8 ForeverPulverizeLevel = 42;
+    bool ForeverRacialHumanEnabled = true;
+    bool ForeverRacialDwarfEnabled = true;
+    bool ForeverRacialNightElfEnabled = true;
+    bool ForeverRacialGnomeEnabled = true;
+    bool ForeverRacialOrcEnabled = true;
+    bool ForeverRacialUndeadEnabled = true;
+    bool ForeverRacialTaurenEnabled = true;
+    bool ForeverRacialTrollEnabled = true;
 
 private:
     PlayerbotAIConfig() = default;

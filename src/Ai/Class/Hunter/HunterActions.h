@@ -14,6 +14,12 @@
 
 class PlayerbotAI;
 class Unit;
+namespace ai::hunter
+{
+// Sourced from mod-forever-hunter; must match SPELL_SUMMON_HAWK in its src/ForeverHunter.cpp.
+// The client calls 51919 "Swoop"; the module rebinds it as Summon Hawk, so never resolve by name.
+static constexpr uint32 SPELL_SUMMON_HAWK = 51919;
+}
 
 // Buff and Out of Combat Spells
 
@@ -259,6 +265,22 @@ public:
     CastArcaneShotAction(PlayerbotAI* botAI) :
         CastSpellAction(botAI, "arcane shot") {}
     bool isUseful() override;
+};
+
+class CastSummonHawkAction : public CastSpellAction
+{
+public:
+    CastSummonHawkAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "swoop") {}
+
+    bool Execute(Event /*event*/) override
+    {
+        return botAI->CastSpell(ai::hunter::SPELL_SUMMON_HAWK, GetTarget());
+    }
+    bool isPossible() override
+    {
+        return bot->HasSpell(ai::hunter::SPELL_SUMMON_HAWK) &&
+               botAI->CanCastSpell(ai::hunter::SPELL_SUMMON_HAWK, GetTarget());
+    }
 };
 
 class CastAimedShotAction : public CastSpellAction

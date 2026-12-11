@@ -438,6 +438,8 @@ bool PlayerbotAIConfig::Initialize()
     // Bracket defaults (below) derive from randomBotMaxLevel, so this must run after it is read.
     LoadRandomBotLevelConfig();
     LoadForeverPaladinConfig();
+    LoadForeverDruidConfig();
+    LoadForeverRacialsConfig();
 
     RandomBotTeleLowerLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleLowerLevel", 1);
     RandomBotTeleHigherLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleHigherLevel", 3);
@@ -839,6 +841,30 @@ void PlayerbotAIConfig::LoadForeverPaladinConfig()
     ForeverSealOfFuryEnabled = sConfigMgr->GetOption<bool>("ForeverPaladin.SealOfFury.Enable", true, false);
     ForeverSealOfFuryLevel =
         static_cast<uint8>(sConfigMgr->GetOption<uint32>("ForeverPaladin.SealOfFury.Level", 10, false));
+}
+
+// Keys owned by mod_forever_druid.conf; cached here so bot code never calls sConfigMgr at runtime.
+void PlayerbotAIConfig::LoadForeverDruidConfig()
+{
+    ForeverPulverizeEnabled = sConfigMgr->GetOption<bool>("ForeverDruid.Pulverize.Enable", true, false);
+    ForeverPulverizeLevel =
+        static_cast<uint8>(sConfigMgr->GetOption<uint32>("ForeverDruid.Pulverize.Level", 42, false));
+}
+
+// Keys owned by wow-mod-forever-racials' config; cached here so bot code never calls sConfigMgr at
+// runtime. The module freezes its race toggles at startup by design, while playerbots re-reads them
+// on ".reload config": an admin-only divergence, accepted (the paladin and druid modules re-read on
+// reload, racials does not).
+void PlayerbotAIConfig::LoadForeverRacialsConfig()
+{
+    ForeverRacialHumanEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Human.Enable", true, false);
+    ForeverRacialDwarfEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Dwarf.Enable", true, false);
+    ForeverRacialNightElfEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.NightElf.Enable", true, false);
+    ForeverRacialGnomeEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Gnome.Enable", true, false);
+    ForeverRacialOrcEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Orc.Enable", true, false);
+    ForeverRacialUndeadEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Undead.Enable", true, false);
+    ForeverRacialTaurenEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Tauren.Enable", true, false);
+    ForeverRacialTrollEnabled = sConfigMgr->GetOption<bool>("ForeverRacials.Troll.Enable", true, false);
 }
 
 // Loads Playerbots.LevelBrackets.* and Playerbots.ResetBotLevel.* (see RandomBotLevelMgr). Also

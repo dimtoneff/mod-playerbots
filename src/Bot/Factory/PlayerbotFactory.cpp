@@ -14,7 +14,9 @@
 #include "ArenaTeamMgr.h"
 #include "DBCStores.h"
 #include "DBCStructure.h"
+#include "DruidHelper.h"
 #include "GuildMgr.h"
+#include "HunterHelper.h"
 #include "InventoryAction.h"
 #include "Item.h"
 #include "ItemPackets.h"
@@ -34,6 +36,7 @@
 #include "PlayerbotSpellRepository.h"
 #include "Playerbots.h"
 #include "QuestDef.h"
+#include "RacialHelper.h"
 #include "RandomItemMgr.h"
 #include "RandomPlayerbotFactory.h"
 #include "ReputationMgr.h"
@@ -3650,6 +3653,7 @@ void PlayerbotFactory::InitClassSpells()
                 bot->learnSpell(982, false);   // revive pet
                 bot->learnSpell(2641, false);  // dismiss pet
             }
+            ai::hunter::RestoreForeverHunterAura(bot);
             break;
         case CLASS_PRIEST:
             bot->learnSpell(585, true);
@@ -3679,6 +3683,7 @@ void PlayerbotFactory::InitClassSpells()
                 bot->learnSpell(6795, false);  // Growl
                 bot->learnSpell(6807, false);  // Maul
             }
+            ai::druid::LearnForeverDruidSpells(bot);
             break;
         case CLASS_SHAMAN:
             bot->learnSpell(403, true);
@@ -3694,6 +3699,8 @@ void PlayerbotFactory::InitClassSpells()
         default:
             break;
     }
+
+    ai::LearnForeverRacialSpells(bot);
 }
 
 void PlayerbotFactory::InitSpecialSpells()

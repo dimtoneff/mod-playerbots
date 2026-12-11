@@ -519,6 +519,15 @@ Playerbots.BlessingRefreshThresholdSeconds = 60
 # Playerbots only reads them (cached at load/reload, missing-key logging off).
 # Defaults mirror the module: HolyStrike Enable=true Level=6, SealOfFury Enable=true Level=10.
 
+# ForeverDruid.* keys are owned by mod_forever_druid.conf; do not set them in this file.
+# Playerbots only reads Pulverize Enable and Level (cached at load/reload, missing-key logging off).
+# Defaults mirror the module: Pulverize Enable=true Level=42.
+
+# ForeverRacials.* keys are owned by wow-mod-forever-racials' config; do not set them in this file.
+# Playerbots only reads the per-race Enable switches (Human, Dwarf, NightElf, Gnome, Orc, Undead,
+# Tauren, Troll; cached at load/reload, missing-key logging off). Defaults mirror the module:
+# Enable=true for each.
+
 # Enable bots to use group reagent buffs: Gift of the Wild, Arcane Brilliance,
 # Prayer of Fortitude, Prayer of Spirit, and Prayer of Shadow Protection.
 # 0 = disabled

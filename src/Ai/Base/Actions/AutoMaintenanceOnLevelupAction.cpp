@@ -6,9 +6,12 @@
 
 #include "AutoMaintenanceOnLevelupAction.h"
 #include "BroadcastHelper.h"
+#include "DruidHelper.h"
+#include "HunterHelper.h"
 #include "PaladinHelper.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotFactory.h"
+#include "RacialHelper.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
 #include "SpellMgr.h"
@@ -72,6 +75,9 @@ void AutoMaintenanceOnLevelupAction::LearnSpells(std::ostringstream* out)
 {
     BroadcastHelper::BroadcastLevelup(botAI, bot);
     ai::paladin::LearnForeverPaladinSpells(bot);
+    ai::druid::LearnForeverDruidSpells(bot);
+    ai::hunter::RestoreForeverHunterAura(bot);
+    ai::LearnForeverRacialSpells(bot);
     if (sPlayerbotAIConfig.AutoLearnTrainerSpells && sRandomPlayerbotMgr.IsRandomBot(bot))
         LearnTrainerSpells(out);
 

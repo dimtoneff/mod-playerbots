@@ -14,8 +14,10 @@
 #include "Containers.h"
 #include "DatabaseEnv.h"
 #include "Define.h"
+#include "DruidHelper.h"
 #include "Group.h"
 #include "GuildMgr.h"
+#include "HunterHelper.h"
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"
@@ -29,6 +31,7 @@
 #include "PlayerbotTextMgr.h"
 #include "PlayerbotWorldThreadProcessor.h"
 #include "Playerbots.h"
+#include "RacialHelper.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
 #include "WorldSession.h"
@@ -515,6 +518,9 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
     PlayerbotsMgr::instance().AddPlayerbotData(bot, true);
     playerBots[bot->GetGUID()] = bot;
     ai::paladin::LearnForeverPaladinSpells(bot);
+    ai::druid::LearnForeverDruidSpells(bot);
+    ai::hunter::RestoreForeverHunterAura(bot);
+    ai::LearnForeverRacialSpells(bot);
 
     OnBotLoginInternal(bot);
 

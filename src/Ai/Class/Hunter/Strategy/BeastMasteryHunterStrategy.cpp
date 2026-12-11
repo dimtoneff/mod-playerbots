@@ -21,6 +21,7 @@ std::vector<NextAction> BeastMasteryHunterStrategy::getDefaultActions()
         NextAction("kill shot", 5.6f),
         NextAction("serpent sting", 5.5f),
         NextAction("aimed shot", 5.4f),
+        NextAction("summon hawk", 5.35f),
         NextAction("arcane shot", 5.3f),
         NextAction("steady shot", 5.2f),
         NextAction("auto shot", 5.1f)
