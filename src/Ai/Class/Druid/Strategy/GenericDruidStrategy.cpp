@@ -176,9 +176,12 @@ void DruidAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     if (tab == DRUID_TAB_RESTORATION)
     {
         triggers.push_back(new TriggerNode("hurricane channel check", { NextAction("cancel channel", 22.0f) }));
-        triggers.push_back(new TriggerNode("medium aoe", { NextAction("hurricane", 23.0f) }));
-        triggers.push_back(new TriggerNode("insect swarm on attacker", { NextAction("insect swarm on attacker", 5.2f) }));
-        triggers.push_back(new TriggerNode("moonfire on attacker", { NextAction("moonfire on attacker", 5.1f) }));
+        triggers.push_back(new TriggerNode("medium aoe",
+                                           { NextAction("cancel tree form", 23.1f), NextAction("hurricane", 23.0f) }));
+        triggers.push_back(new TriggerNode("insect swarm on attacker",
+                                           { NextAction("cancel tree form", 5.3f), NextAction("insect swarm on attacker", 5.2f) }));
+        triggers.push_back(new TriggerNode("moonfire on attacker",
+                                           { NextAction("cancel tree form", 5.2f), NextAction("moonfire on attacker", 5.1f) }));
     }
 
     if (tab == DRUID_TAB_FERAL && bot->HasSpell(SPELL_CAT_FORM) && !bot->HasAura(AURA_THICK_HIDE))
