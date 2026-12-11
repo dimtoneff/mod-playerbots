@@ -141,7 +141,8 @@ public:
         PLAYERHOOK_CAN_PLAYER_USE_CHANNEL_CHAT,
         PLAYERHOOK_ON_GIVE_EXP,
         PLAYERHOOK_ON_BEFORE_TELEPORT,
-        PLAYERHOOK_ON_MAP_CHANGED
+        PLAYERHOOK_ON_MAP_CHANGED,
+        PLAYERHOOK_ON_AFTER_SPEC_SLOT_CHANGED
     }) {}
 
     void OnPlayerLogin(Player* player) override
@@ -259,6 +260,18 @@ public:
 
         if (sPlayerbotAIConfig.RestrictHealerDPS)
             botAI->EvaluateHealerDpsStrategy();
+    }
+
+    // Client spec swaps bypass the paths that recompute strategies.
+    void OnPlayerAfterSpecSlotChanged(Player* player, uint8 /*newSlot*/) override
+    {
+        PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
+
+        if (!botAI)
+            return;
+
+        if (IsSelfBot(player) || botAI->IsAltBot())
+            botAI->ResetStrategies();
     }
 
     void OnPlayerAfterUpdate(Player* player, uint32 diff) override
