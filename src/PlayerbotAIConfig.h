@@ -163,6 +163,7 @@ public:
     float RandomGearLoweringChance;
     int32 RandomGearQualityLimit;
     int32 RandomGearScoreLimit;
+    float RandomGearScoreRatio;
     bool PreferClassArmorType;
     bool PreferredSpecWeapons;
     float RandomBotMinLevelChance, RandomBotMaxLevelChance;
