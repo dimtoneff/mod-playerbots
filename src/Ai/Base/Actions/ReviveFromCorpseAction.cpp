@@ -12,7 +12,7 @@
 #include "MapMgr.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
-#include "RandomPlayerbotMgr.h"
+#include "PvpReviveMgr.h"
 #include "ServerFacade.h"
 
 // Top of the default start-zone brackets (Playerbots.ZoneBracket.*).
@@ -61,8 +61,17 @@ bool ReviveFromCorpseAction::Execute(Event event)
     if (!botAI->HasGameClientMaster())
     {
         uint32 dCount = AI_VALUE(uint32, "death count");
-
-        if (dCount >= 5)
+        bool const isPvpCorpse = corpse && corpse->GetType() == CORPSE_RESURRECTABLE_PVP;
+        PvpReviveDirective const directive = sPvpReviveMgr.GetDirective(botAI, bot, corpse, dCount);
+        if (directive == PvpReviveDirective::ZoneEscape)
+        {
+            if (sPvpReviveMgr.HandleZoneEscape(botAI, bot))
+                return true;
+            return botAI->DoSpecificAction("spirit healer", Event(), true);
+        }
+        if (directive == PvpReviveDirective::SpiritHealer)
+            return botAI->DoSpecificAction("spirit healer", Event(), true);
+        if (!isPvpCorpse && dCount >= 5)
             return botAI->DoSpecificAction("spirit healer");
     }
 
@@ -100,15 +109,21 @@ bool FindCorpseAction::Execute(Event /*event*/)
 
     if (!botAI->HasGameClientMaster())
     {
-        if (dCount >= 5)
+        bool const isPvpCorpse = corpse && corpse->GetType() == CORPSE_RESURRECTABLE_PVP;
+        PvpReviveDirective const directive = sPvpReviveMgr.GetDirective(botAI, bot, corpse, dCount);
+        if (directive == PvpReviveDirective::ZoneEscape)
         {
-            // LOG_INFO("playerbots", "Bot {} {}:{} <{}>: died too many times, was revived and teleported",
-            //     bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
-            //     bot->GetName().c_str());
-            context->GetValue<uint32>("death count")->Set(0);
-            // sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
-            sRandomPlayerbotMgr.Revive(bot);
-            return true;
+            if (sPvpReviveMgr.HandleZoneEscape(botAI, bot))
+                return true;
+            return botAI->DoSpecificAction("spirit healer", Event(), true);
+        }
+        if (directive == PvpReviveDirective::SpiritHealer)
+            return botAI->DoSpecificAction("spirit healer", Event(), true);
+        if (!isPvpCorpse && dCount >= 5)
+        {
+            if (sPvpReviveMgr.HandleZoneEscape(botAI, bot))
+                return true;
+            return botAI->DoSpecificAction("spirit healer", Event(), true);
         }
     }
 
@@ -212,13 +227,19 @@ bool FindCorpseAction::isUseful()
 
 GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
 {
+    GraveyardStruct const* preferred = nullptr;
+    PvpGraveOverride const graveOverride =
+        sPvpReviveMgr.GetGraveOverride(botAI, bot, startZone, preferred);
+    if (graveOverride == PvpGraveOverride::UseGrave && preferred)
+        return preferred;
+
     GraveyardStruct const* ClosestGrave = nullptr;
     GraveyardStruct const* NewGrave = nullptr;
 
     ClosestGrave = sGraveyard->GetClosestGraveyard(bot, bot->GetTeamId());
     GraveyardStruct const* ownGrave = ClosestGrave;
 
-    if (!startZone && ClosestGrave)
+    if (!startZone && ClosestGrave && graveOverride != PvpGraveOverride::SuppressClosest)
         return ClosestGrave;
 
     if (botAI->HasStrategy("follow", BOT_STATE_NON_COMBAT) && botAI->GetGroupLeader() && botAI->GetGroupLeader() != bot)
@@ -321,6 +342,9 @@ bool SpiritHealerAction::Execute(Event /*event*/)
     GraveyardStruct const* ClosestGrave =
         GetGrave(dCount > 10 || deadTime > 15 * MINUTE || AI_VALUE(uint8, "durability") < 10);
 
+    if (!ClosestGrave)
+        return false;
+
     if (bot->GetDistance2d(ClosestGrave->x, ClosestGrave->y) < sPlayerbotAIConfig.SightDistance)
     {
         GuidVector npcs = AI_VALUE(GuidVector, "nearest npcs");
@@ -346,11 +370,6 @@ bool SpiritHealerAction::Execute(Event /*event*/)
         }
     }
 
-    if (!ClosestGrave)
-    {
-        return false;
-    }
-
     bool moved = false;
 
     if (bot->IsWithinLOS(ClosestGrave->x, ClosestGrave->y, ClosestGrave->z))
@@ -363,7 +382,6 @@ bool SpiritHealerAction::Execute(Event /*event*/)
 
     // if (!IsRealPlayer(botAI->GetMaster()))
     // {
-    context->GetValue<uint32>("death count")->Set(dCount + 1);
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
     return bot->TeleportTo(ClosestGrave->Map, ClosestGrave->x, ClosestGrave->y, ClosestGrave->z, 0.f);
     // }

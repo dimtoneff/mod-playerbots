@@ -26,6 +26,7 @@
 #include "PlayerbotGuildMgr.h"
 #include "PlayerbotSpellRepository.h"
 #include "PlayerbotWorldThreadProcessor.h"
+#include "PvpReviveMgr.h"
 #include "RandomPlayerbotMgr.h"
 #include "ScriptMgr.h"
 #include "ServerScript.h"
@@ -185,6 +186,7 @@ public:
         }
 
         sRandomPlayerbotMgr.OnPlayerLogout(player);
+        sPvpReviveMgr.OnPlayerLogout(player);
     }
 
     void OnPlayerCreatureKillCredit(Player* player, Creature* killed) override
@@ -283,6 +285,7 @@ public:
         if (botAI != nullptr)
         {
             botAI->UpdateAI(diff);
+            sPvpReviveMgr.OnBotUpdate(botAI, player);
         }
 
         if (PlayerbotMgr* playerbotMgr = GET_PLAYERBOT_MGR(player))

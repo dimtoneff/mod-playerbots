@@ -890,10 +890,10 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const& text, Player& fr
     }
 }
 
-void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
+bool PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
 {
     if (!bot || bot->IsBeingTeleported() || !bot->IsInWorld())
-        return;
+        return false;
 
     bot->GetMotionMaster()->Clear();
     if (resetAI)
@@ -901,8 +901,11 @@ void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
     else
         bot->CastStop();
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-    bot->TeleportTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), loc.GetOrientation());
+    bool const teleported =
+        bot->TeleportTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(),
+                        loc.GetOrientation());
     bot->SendMovementFlagUpdate();
+    return teleported;
 }
 
 void PlayerbotAI::HandleTeleportAck()
@@ -4708,7 +4711,7 @@ bool PlayerbotAI::HasPlayerNearby(WorldPosition* pos, float range)
     {
         if (!player->IsGameMaster() || player->isGMVisible())
         {
-            if (player->GetMapId() != bot->GetMapId())
+            if (player->GetMapId() != pos->GetMapId())
                 continue;
 
             if (pos->sqDistance(WorldPosition(player)) < sqRange)
