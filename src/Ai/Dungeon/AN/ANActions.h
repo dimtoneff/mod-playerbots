@@ -34,4 +34,15 @@ public:
     bool isUseful() override;
 };
 
+class AnubarakDodgeImpaleAction : public MovementAction
+{
+public:
+    AnubarakDodgeImpaleAction(PlayerbotAI* botAI) : MovementAction(botAI, "anub'arak dodge impale") {}
+    bool Execute(Event event) override;
+
+private:
+    int lastMoveTimer = 0;
+    int moveInterval = 500;
+};
+
 #endif

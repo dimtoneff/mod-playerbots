@@ -26,9 +26,17 @@ enum AzjolNerubIDs
     // Anub'arak
     SPELL_POUND_N                   = 53472,
     SPELL_POUND_H                   = 59433,
+    // 53456 -> 53457 -> 53458 summon this; it casts 53454 (59446 heroic) after 4 s
+    NPC_IMPALE_TARGET               = 29184,
 };
 
 #define SPELL_POUND                 DUNGEON_MODE(bot, SPELL_POUND_N, SPELL_POUND_H)
+
+// Impale hit radius is 4 yd (SpellRadius.dbc id 26) plus margin for combat reach.
+constexpr float IMPALE_HIT_RADIUS = 4.0f;
+// The trigger fires inside this exact distance and the escape steps past it.
+constexpr float IMPALE_TRIGGER_RADIUS = 7.0f;
+constexpr float IMPALE_EXIT_DISTANCE = IMPALE_TRIGGER_RADIUS + 1.5f;
 
 class KrikthirWebWrapTrigger : public Trigger
 {
@@ -48,6 +56,13 @@ class AnubarakPoundTrigger : public Trigger
 {
 public:
     AnubarakPoundTrigger(PlayerbotAI* botAI) : Trigger(botAI, "anub'arak pound") {}
+    bool IsActive() override;
+};
+
+class AnubarakImpaleTrigger : public Trigger
+{
+public:
+    AnubarakImpaleTrigger(PlayerbotAI* botAI) : Trigger(botAI, "anub'arak impale") {}
     bool IsActive() override;
 };
 

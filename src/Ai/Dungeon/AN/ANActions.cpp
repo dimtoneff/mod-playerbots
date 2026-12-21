@@ -9,6 +9,16 @@
 #include "Playerbots.h"
 #include "ThreatHelpers.h"
 
+#include <cmath>
+
+namespace
+{
+// Full circle on purpose: the spike can spawn exactly under the bot, where a half-plane search has no
+// good direction. Angles are tried straight away first, then to each side.
+constexpr float IMPALE_EXIT_ANGLES[] = {0.0f,           float(M_PI_4),       -float(M_PI_4),       float(M_PI_2),
+                                        -float(M_PI_2), float(M_PI) * 3 / 4, -float(M_PI) * 3 / 4, float(M_PI)};
+}  // namespace
+
 bool AttackWebWrapAction::isUseful() { return !PlayerbotAI::IsHeal(bot); }
 bool AttackWebWrapAction::Execute(Event /*event*/)
 {
@@ -109,4 +119,50 @@ bool AnubarakDodgePoundAction::Execute(Event /*event*/)
     // and visibly ensures you won't get hit while not creating excessive movements.
     float distanceExtra = 2.0f;
     return Move(bot->GetAngle(boss), distance + distanceExtra);
+}
+
+bool AnubarakDodgeImpaleAction::Execute(Event /*event*/)
+{
+    // Re-issuing the same destination every tick is rejected as a duplicate, so throttle new requests.
+    if (getMSTime() - moveInterval < uint32(lastMoveTimer))
+        return false;
+
+    // Stamp even when no exit is found, so a boxed-in bot does not rerun the search every tick.
+    lastMoveTimer = getMSTime();
+
+    Creature* spike = bot->FindNearestCreature(NPC_IMPALE_TARGET, IMPALE_EXIT_DISTANCE);
+    if (!spike)
+        return false;
+
+    Position const centre = spike->GetPosition();
+    float const base = centre.GetExactDist2d(bot) < 0.5f ? 0.0f : centre.GetAngle(bot);
+    for (float offset : IMPALE_EXIT_ANGLES)
+    {
+        float const angle = base + offset;
+        float x = centre.GetPositionX() + std::cos(angle) * IMPALE_EXIT_DISTANCE;
+        float y = centre.GetPositionY() + std::sin(angle) * IMPALE_EXIT_DISTANCE;
+        float z = bot->GetPositionZ();
+        if (!bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
+                                                            bot->GetPositionZ(), x, y, z))
+            continue;
+
+        // The collision check follows the path mesh, which can run down a steep side. Keep the escape on
+        // the same ground: nothing steeper than 45 degrees up or down from the bot.
+        if (std::abs(z - bot->GetPositionZ()) > bot->GetExactDist2d(x, y))
+            continue;
+
+        // A wall can cut the spot short; accept it only when it is still clear of the blast.
+        if (centre.GetExactDist2d(x, y) < IMPALE_HIT_RADIUS + 1.0f)
+            continue;
+
+        if (MoveTo(bot->GetMapId(), x, y, z, false, false, true, false, MovementPriority::MOVEMENT_COMBAT))
+        {
+            // The core holds a point move while a channel blocks movement, so the move above can
+            // succeed; only then is the channel worth stopping.
+            if (bot->IsMovementPreventedByCasting())
+                bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
+            return true;
+        }
+    }
+    return false;
 }

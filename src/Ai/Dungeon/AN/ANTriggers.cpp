@@ -50,3 +50,13 @@ bool AnubarakPoundTrigger::IsActive()
 
     return boss->HasUnitState(UNIT_STATE_CASTING) && boss->FindCurrentSpellBySpellId(SPELL_POUND);
 }
+
+bool AnubarakImpaleTrigger::IsActive()
+{
+    if (!bot->IsAlive())
+        return false;
+
+    // FindNearestCreature adds both combat reaches to the range, so gate on the exact distance.
+    Creature* spike = bot->FindNearestCreature(NPC_IMPALE_TARGET, IMPALE_EXIT_DISTANCE);
+    return spike && spike->GetExactDist2d(bot) < IMPALE_TRIGGER_RADIUS;
+}

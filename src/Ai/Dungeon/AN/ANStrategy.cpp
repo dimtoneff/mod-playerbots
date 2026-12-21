@@ -18,6 +18,8 @@ void WotlkDungeonANStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     //Anub'arak
     triggers.push_back(new TriggerNode("anub'arak pound",
         { NextAction("dodge pound", ACTION_MOVE + 5) }));
+    triggers.push_back(new TriggerNode("anub'arak impale",
+        { NextAction("anub'arak dodge impale", ACTION_MOVE + 8) }));
 }
 
 void WotlkDungeonANStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
