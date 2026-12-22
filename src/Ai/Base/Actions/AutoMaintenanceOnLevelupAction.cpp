@@ -34,6 +34,9 @@ void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
     if (botAI->HasGameClientMaster())
         return;
 
+    if (bot->GetTransport())
+        return;
+
     sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
     return;
 }
