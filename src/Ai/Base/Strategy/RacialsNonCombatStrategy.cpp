@@ -25,6 +25,6 @@ void RacialsNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 void RacialsPvpStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     // Do not chain NonCombatStrategy::InitTriggers: the "nc" strategy already adds its nodes.
-    if (botAI->GetBot()->HasSpell(ai::SPELL_PERCEPTION))
+    if (sPlayerbotAIConfig.ForeverRacialHumanEnabled && botAI->GetBot()->HasSpell(ai::SPELL_PERCEPTION))
         triggers.push_back(new TriggerNode("stealth nearby", {NextAction("perception", ACTION_NORMAL + 5)}));
 }

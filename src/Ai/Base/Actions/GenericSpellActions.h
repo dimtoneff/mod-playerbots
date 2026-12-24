@@ -322,30 +322,55 @@ class CastPerceptionAction : public CastBuffSpellAction
 {
 public:
     CastPerceptionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "perception") {}
+
+    bool isUseful() override
+    {
+        return sPlayerbotAIConfig.ForeverRacialHumanEnabled && CastBuffSpellAction::isUseful();
+    }
 };
 
 class CastElunesLightAction : public CastBuffSpellAction
 {
 public:
     CastElunesLightAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "elune's light") {}
+
+    bool isUseful() override
+    {
+        return sPlayerbotAIConfig.ForeverRacialNightElfEnabled && CastBuffSpellAction::isUseful();
+    }
 };
 
 class CastEurekaAction : public CastBuffSpellAction
 {
 public:
     CastEurekaAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "eureka!") {}
+
+    bool isUseful() override
+    {
+        return sPlayerbotAIConfig.ForeverRacialGnomeEnabled && CastBuffSpellAction::isUseful();
+    }
 };
 
 class CastShatterCurseAction : public CastBuffSpellAction
 {
 public:
     CastShatterCurseAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shatter curse") {}
+
+    bool isUseful() override
+    {
+        return sPlayerbotAIConfig.ForeverRacialOrcEnabled && CastBuffSpellAction::isUseful();
+    }
 };
 
 class CastRapidRegenerationAction : public CastHealingSpellAction
 {
 public:
     CastRapidRegenerationAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "rapid regeneration") {}
+
+    bool isUseful() override
+    {
+        return sPlayerbotAIConfig.ForeverRacialTrollEnabled && CastHealingSpellAction::isUseful();
+    }
 };
 
 class CastEveryManForHimselfAction : public CastSpellAction

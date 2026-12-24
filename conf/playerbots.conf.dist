@@ -523,6 +523,9 @@ Playerbots.BlessingRefreshThresholdSeconds = 60
 # Playerbots only reads the per-race Enable switches (Human, Dwarf, NightElf, Gnome, Orc, Undead,
 # Tauren, Troll; cached at load/reload, missing-key logging off). Defaults mirror the module:
 # Enable=true for each.
+# Playerbots gates both spell learning and casting on these switches.
+# After ".reload config", casting stops at once; casting resumes after the next strategy Init,
+# and only if the bot knows the spell.
 
 # Enable bots to use group reagent buffs: Gift of the Wild, Arcane Brilliance,
 # Prayer of Fortitude, Prayer of Spirit, and Prayer of Shadow Protection.
