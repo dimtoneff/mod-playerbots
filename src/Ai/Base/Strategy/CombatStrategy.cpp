@@ -6,6 +6,7 @@
 
 #include "CombatStrategy.h"
 #include "Playerbots.h"
+#include "RacialHelper.h"
 #include "Strategy.h"
 
 namespace
@@ -104,6 +105,27 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     if (bot->HasSpell(SPELL_ESCAPE_ARTIST))
         triggers.push_back(new TriggerNode("movement impaired", {NextAction("escape artist", ACTION_EMERGENCY + 1)}));
+
+    if (bot->HasSpell(ai::SPELL_PERCEPTION))
+        triggers.push_back(new TriggerNode("stealth nearby", {NextAction("perception", ACTION_NORMAL + 5)}));
+
+    if (bot->HasSpell(ai::SPELL_ELUNES_LIGHT))
+    {
+        triggers.push_back(
+            new TriggerNode("generic boost and in combat", {NextAction("elune's light", ACTION_NORMAL + 5)}));
+    }
+
+    if (bot->HasSpell(ai::SPELL_EUREKA))
+        triggers.push_back(new TriggerNode("generic boost and in combat", {NextAction("eureka!", ACTION_NORMAL + 5)}));
+
+    if (bot->HasSpell(ai::SPELL_SHATTER_CURSE))
+        triggers.push_back(new TriggerNode("shatter curse", {NextAction("shatter curse", ACTION_DISPEL)}));
+
+    if (bot->HasSpell(ai::SPELL_RAPID_REGENERATION))
+    {
+        triggers.push_back(
+            new TriggerNode("medium health", {NextAction("rapid regeneration", ACTION_LIGHT_HEAL + 5.0f)}));
+    }
 
     if (botAI->HasSpell("blood fury"))
         triggers.push_back(new TriggerNode("generic boost", {NextAction("blood fury", ACTION_NORMAL + 5)}));

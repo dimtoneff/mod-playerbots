@@ -16,7 +16,7 @@
 namespace ai
 {
 // Sourced from wow-mod-forever-racials; must match the ids in its src/ForeverRacials.cpp.
-// RacialsStrategy.cpp carries only the five castable ones.
+// CombatStrategy.cpp wires all five; RacialsNonCombatStrategy.cpp wires Perception for PvP.
 static constexpr uint32 SPELL_PERCEPTION = 20600;
 static constexpr uint32 SPELL_BIG_GAME_HUNTER = 90100;
 static constexpr uint32 SPELL_ELUNES_LIGHT = 90101;
