@@ -23,6 +23,17 @@
 
 namespace
 {
+void QueueLootRelease(Player* bot, ObjectGuid guid)
+{
+    WorldSession* session = bot ? bot->GetSession() : nullptr;
+    if (!session || !guid)
+        return;
+
+    WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
+    *packet << guid;
+    session->QueuePacket(packet);
+}
+
 // Blood of Innocents is a quest item, so the item class is ignored. Troll Sweat (gray) is listed for a lock.
 std::unordered_set<uint32> const& GetLockKeyItems()
 {
@@ -478,6 +489,11 @@ bool StoreLootAction::Execute(Event event)
     ObjectGuid currentLoot = bot->GetLootGUID();
     if (loot_type == LOOT_NONE)
     {
+        // A failed or empty loot response still leaves the window open on the server.
+        // Release the active window before retrying, or the bot stays stuck in UNIT_FLAG_LOOTING.
+        if (currentLoot && guid == currentLoot)
+            QueueLootRelease(bot, currentLoot);
+
         availableLoot->RetryLoot(guid);
         if (AI_VALUE(LootObject, "loot target").guid == guid)
             context->GetValue<LootObject>("loot target")->Set(LootObject());
@@ -491,12 +507,22 @@ bool StoreLootAction::Execute(Event event)
     }
 
     if (p.size() < 14)
+    {
+        if (currentLoot && currentLoot == guid)
+            QueueLootRelease(bot, currentLoot);
+        availableLoot->RetryLoot(guid);
         return false;
+    }
 
     p >> gold;
     p >> items;
     if (p.size() - p.rpos() < size_t(items) * 22)
+    {
+        if (currentLoot && currentLoot == guid)
+            QueueLootRelease(bot, currentLoot);
+        availableLoot->RetryLoot(guid);
         return false;
+    }
 
     availableLoot->LootOpened(guid);
 
@@ -618,10 +644,7 @@ bool StoreLootAction::Execute(Event event)
         context->GetValue<LootObject>("loot target")->Set(LootObject());
 
     // release loot
-    WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
-    *packet << guid;
-    bot->GetSession()->QueuePacket(packet);
-    // bot->GetSession()->HandleLootReleaseOpcode(packet);
+    QueueLootRelease(bot, guid);
     return true;
 }
 
@@ -744,8 +767,6 @@ bool ReleaseLootAction::Execute(Event /*event*/)
     if (!guid)
         return false;
 
-    WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
-    *packet << guid;
-    bot->GetSession()->QueuePacket(packet);
+    QueueLootRelease(bot, guid);
     return true;
 }

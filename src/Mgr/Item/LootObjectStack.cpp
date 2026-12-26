@@ -76,7 +76,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
     Creature* creature = botAI->GetCreature(lootGUID);
     if (creature && creature->getDeathState() == DeathState::Corpse)
     {
-        if (creature->HasFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE))
+        // Only corpse loot uses UNIT_DYNFLAG_LOOTABLE; skinning and other gathering
+        // use UNIT_FLAG_SKINNABLE and must stay available on a fully looted corpse.
+        if (creature->HasDynamicFlag(UNIT_DYNFLAG_LOOTABLE) && !creature->loot.isLooted())
             guid = lootGUID;
 
         if (creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE))
@@ -501,6 +503,16 @@ bool LootObjectStack::IsLootPending()
     if (std::chrono::steady_clock::now() >= _pendingUntil && !bot->IsNonMeleeSpellCast(false))
     {
         ObjectGuid const guid = _pendingLoot;
+        // A stale window still blocks LootAction and OpenLootAction on this bot.
+        if (bot->GetLootGUID() == guid)
+        {
+            if (WorldSession* session = bot->GetSession())
+            {
+                WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
+                *packet << guid;
+                session->QueuePacket(packet);
+            }
+        }
         CancelLoot(guid);
         DeferLoot(guid);
         return false;
