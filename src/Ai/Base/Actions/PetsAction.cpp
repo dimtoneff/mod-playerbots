@@ -279,7 +279,7 @@ bool PetsAction::Execute(Event event)
             return false;
         }
         if (sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId()) &&
-            (targetUnit->IsPlayer() || targetUnit->IsPet()) && (!bot->duel || bot->duel->Opponent != targetUnit))
+            (targetUnit->IsPlayer() || targetUnit->IsPet()) && !bot->IsInDuelWith(targetUnit))
         {
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "pet_pvp_prohibited_error", "I cannot command my pet to attack players in PvP prohibited areas.", {});

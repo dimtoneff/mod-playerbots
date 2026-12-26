@@ -46,7 +46,7 @@ GuidVector AttackersValue::Calculate()
     for (Unit* unit : targets)
         result.push_back(unit->GetGUID());
 
-    if (bot->duel && bot->duel->Opponent)
+    if (bot->duel && bot->IsInDuelWith(bot->duel->Opponent))
         result.push_back(bot->duel->Opponent->GetGUID());
 
     // players are never on threat lists: add valid enemy players in arenas, and within 40 yd in battlegrounds (the
@@ -175,7 +175,7 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
 
     // PvP prohibition checks (skip for duels)
     if ((attacker->GetGUID().IsPlayer() || attacker->GetGUID().IsPet()) &&
-        (!bot->duel || bot->duel->Opponent != attacker) &&
+        !bot->IsInDuelWith(attacker) &&
         (sPlayerbotAIConfig.IsPvpProhibited(attacker->GetZoneId(), attacker->GetAreaId()) ||
         sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId())))
     {
@@ -200,7 +200,7 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
 
     // Unflagged player check
     if (attacker->IsPlayer() && !attacker->IsPvP() && !attacker->IsFFAPvP() &&
-        (!bot->duel || bot->duel->Opponent != attacker))
+        !bot->IsInDuelWith(attacker))
         return false;
 
     // Creature-specific checks

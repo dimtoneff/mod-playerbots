@@ -351,7 +351,9 @@ bool SpiritHealerAction::Execute(Event /*event*/)
         for (GuidVector::iterator i = npcs.begin(); i != npcs.end(); i++)
         {
             Unit* unit = botAI->GetUnit(*i);
-            if (unit && unit->HasNpcFlag(UNIT_NPC_FLAG_SPIRITHEALER))
+            // World graveyards use UNIT_NPC_FLAG_SPIRITHEALER (core NPCHandler.cpp:252);
+            // SPIRITGUIDE is the battlefield/BG guide flag (AREA_SPIRIT_HEALER_RANGE).
+            if (unit && unit->IsSpiritService() && unit->IsFriendlyTo(bot))
             {
                 LOG_DEBUG("playerbots", "Bot {} {}:{} <{}> revives at spirit healer", bot->GetGUID().ToString().c_str(),
                           bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName());

@@ -481,6 +481,15 @@ bool RpgDuelAction::isUseful()
         return false;
     }
 
+    // Core checks AREA_FLAG_ALLOW_DUELS for both duelists.
+    Player* player = AI_VALUE(GuidPosition, "rpg target").GetPlayer();
+    if (!player)
+        return false;
+
+    AreaTableEntry const* targetAreaEntry = sAreaTableStore.LookupEntry(player->GetAreaId());
+    if (targetAreaEntry && !(targetAreaEntry->flags & AREA_FLAG_ALLOW_DUELS))
+        return false;
+
     return true;
 }
 

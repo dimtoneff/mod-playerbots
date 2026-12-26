@@ -69,7 +69,7 @@ bool PossibleTargetsValue::AcceptUnit(Unit* unit)
             return true;
 
         // Skip restrictions if in duel with this player
-        if (bot->duel && bot->duel->Opponent == unit)
+        if (bot->IsInDuelWith(unit))
             return true;
 
         // Capital cities - no restrictions
