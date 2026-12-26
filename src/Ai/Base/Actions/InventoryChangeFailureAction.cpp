@@ -79,6 +79,9 @@ bool InventoryChangeFailureAction::Execute(Event event)
         messages[EQUIP_ERR_NOT_WHILE_DISARMED] = "Cannot do while disarmed";
         messages[EQUIP_ERR_BAG_FULL6] = messages[EQUIP_ERR_BAG_FULL];
         messages[EQUIP_ERR_CANT_EQUIP_RANK] = "Not enough rank";
+        messages[EQUIP_ERR_PERSONAL_ARENA_RATING_TOO_LOW] = "Personal arena rating is too low";
+        messages[EQUIP_ERR_ITEM_MAX_LIMIT_CATEGORY_SOCKETED_EXCEEDED] =
+            "Too many items of this limit category equipped";
         messages[EQUIP_ERR_CANT_EQUIP_REPUTATION] = "Not enough reputation";
         messages[EQUIP_ERR_TOO_MANY_SPECIAL_BAGS] = "Too many special bags";
         messages[EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW] = "Cannot loot this right now";

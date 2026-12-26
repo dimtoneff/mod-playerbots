@@ -18,11 +18,13 @@ bool SpellCastUsefulValue::Calculate()
     if (!spellInfo)
         return true;  // there can be known alternatives
 
-    if ((spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) != 0 ||
-        (spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING) != 0)
+    // Only spells that replace the swing stay queued in CURRENT_MELEE_SPELL. Spells carried by a swing
+    // (SPELL_ATTR0_ON_NEXT_SWING) now report IsNextMeleeSwingSpell() while auto-attacking.
+    if ((spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) != 0)
     {
         if (Spell* spell = bot->GetCurrentSpell(CURRENT_MELEE_SPELL))
-            if (spell->m_spellInfo->Id == spellid && spell->IsNextMeleeSwingSpell() &&
+            if (spell->m_spellInfo->Id == spellid &&
+                spell->m_spellInfo->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) &&
                 bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
                 return false;
     }

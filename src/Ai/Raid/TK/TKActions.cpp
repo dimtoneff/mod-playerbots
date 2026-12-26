@@ -1516,7 +1516,7 @@ bool KaelthasSunstriderLootLegendaryWeaponsAction::LootWeapon(uint32 weaponEntry
     constexpr uint8 weaponIndex = 0;
     WorldPacket* packet = new WorldPacket(CMSG_AUTOSTORE_LOOT_ITEM, 1);
     *packet << weaponIndex;
-    bot->GetSession()->QueuePacket(packet);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
 
     return true;
 }

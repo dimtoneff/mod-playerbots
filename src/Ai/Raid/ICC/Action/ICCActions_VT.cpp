@@ -836,6 +836,8 @@ bool IccValithriaPortalAction::Execute(Event /*event*/)
         bot->GetMotionMaster()->Clear();
         bot->StopMoving();
         bot->SetFacingToObject(clickTarget);
+        if (!PlayerbotAI::CanSpellClick(bot, clickTarget))
+            return false;
         clickTarget->HandleSpellClick(bot);
         return true;
     }

@@ -43,6 +43,7 @@ class Spell;
 class SpellInfo;
 class Unit;
 class WorldObject;
+class WorldSession;
 class WorldPosition;
 
 struct CreatureData;
@@ -609,7 +610,10 @@ public:
     bool IsInRealGuild();
     static std::vector<std::string> dispel_whitelist;
     bool EqualLowercaseName(std::string s1, std::string s2);
-    InventoryResult CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool swap, bool not_loading = true) const;
+    static bool QueueBotPacket(WorldSession* session, WorldPacket* packet, std::size_t reservePackets = 1);
+    static bool CanSpellClick(Unit* clicker, Unit* target);
+    InventoryResult CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool swap, bool not_loading = true,
+        uint32* itemLimitCategory = nullptr) const;
     uint8 FindEquipSlot(ItemTemplate const* proto, uint32 slot, bool swap) const;
     std::vector<Item*> GetInventoryAndEquippedItems();
     std::vector<Item*> GetInventoryItems();

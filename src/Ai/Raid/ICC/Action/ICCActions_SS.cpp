@@ -31,6 +31,8 @@ bool IccValkyreSpearAction::Execute(Event /*event*/)
     // Stop movement and click the spear
     bot->GetMotionMaster()->Clear();
     bot->StopMoving();
+    if (!PlayerbotAI::CanSpellClick(bot, spear))
+        return false;
     spear->HandleSpellClick(bot);
 
     // Dismount if mounted

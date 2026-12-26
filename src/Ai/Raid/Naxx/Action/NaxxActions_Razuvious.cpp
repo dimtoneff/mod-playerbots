@@ -106,7 +106,7 @@ bool RazuviousUseObedienceCrystalAction::Execute(Event /*event*/)
                     return true;
 
                 Creature* creature = bot->GetNPCIfCanInteractWith(*i, UNIT_NPC_FLAG_SPELLCLICK);
-                if (!creature)
+                if (!creature || !PlayerbotAI::CanSpellClick(bot, creature))
                     continue;
 
                 creature->HandleSpellClick(bot);

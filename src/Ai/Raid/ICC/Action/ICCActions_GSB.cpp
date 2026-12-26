@@ -165,6 +165,8 @@ bool IccGunshipEnterCannonAction::EnterVehicle(Unit* vehicleBase, bool moveIfFar
     bot->GetMotionMaster()->Clear();
     bot->StopMoving();
 
+    if (!PlayerbotAI::CanSpellClick(bot, vehicleBase))
+        return false;
     vehicleBase->HandleSpellClick(bot);
 
     if (!bot->IsOnVehicle(vehicleBase))
@@ -990,7 +992,6 @@ Item* IccGunshipRocketPackSetupAction::FindRocketPack() const
 bool IccGunshipRocketPackSetupAction::AcquireRocketPack()
 {
     static constexpr float ZAFOD_SEARCH_RADIUS = 150.0f;
-    static constexpr uint32 ZAFOD_GOSSIP_MENU_ID = 10885;
     static constexpr uint32 ZAFOD_GOSSIP_OPTION = 0;
 
     Creature* zafod = bot->FindNearestCreature(NPC_ZAFOD_BOOMBOX, ZAFOD_SEARCH_RADIUS);
@@ -1009,9 +1010,13 @@ bool IccGunshipRocketPackSetupAction::AcquireRocketPack()
     gossipHello << zafod->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(gossipHello);
 
+    GossipMenu& menu = bot->PlayerTalkClass->GetGossipMenu();
+    if (menu.GetSenderGUID() != zafod->GetGUID() || !menu.GetItem(ZAFOD_GOSSIP_OPTION))
+        return false;
+
     WorldPacket gossipSelect(CMSG_GOSSIP_SELECT_OPTION);
     gossipSelect << zafod->GetGUID();
-    gossipSelect << uint32(ZAFOD_GOSSIP_MENU_ID) << uint32(ZAFOD_GOSSIP_OPTION);
+    gossipSelect << menu.GetMenuId() << uint32(ZAFOD_GOSSIP_OPTION);
     bot->GetSession()->HandleGossipSelectOptionOpcode(gossipSelect);
     return true;
 }

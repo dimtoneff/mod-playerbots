@@ -1054,7 +1054,7 @@ void PlayerbotAI::LeaveOrDisbandGroup()
         return;
 
     WorldPacket* packet = new WorldPacket(CMSG_GROUP_DISBAND);
-    bot->GetSession()->QueuePacket(packet);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
 }
 
 bool PlayerbotAI::IsAllowedCommand(std::string const text)
@@ -1431,19 +1431,37 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
         case SMSG_FORCE_MOVE_ROOT:      // CMSG_FORCE_MOVE_ROOT_ACK
         case SMSG_FORCE_MOVE_UNROOT:    // CMSG_FORCE_MOVE_UNROOT_ACK
         {
-            // Quick fix for CMSG_FORCE_MOVE_ROOT_ACK and CMSG_FORCE_MOVE_UNROOT_ACK:
-            // this should resolve issues with MOVEMENTFLAG_ROOT being permanently set
-            // when rooted during lost client control (charm + root effects)
-            // @see https://github.com/azerothcore/azerothcore-wotlk/pull/23147
-            bool forceRoot = (packet.GetOpcode() == SMSG_FORCE_MOVE_ROOT);
+            // Headless bots have no client to answer root/unroot. Echo the server's counter with a
+            // clean MovementInfo so HandleMoveRootAck's pending-counter and root checks pass.
+            WorldPacket p(packet);
+            p.rpos(0);
+            ObjectGuid guid;
+            uint32 counter;
+            p >> guid.ReadAsPacked() >> counter;
+
+            bool const forceRoot = (packet.GetOpcode() == SMSG_FORCE_MOVE_ROOT);
+            MovementInfo movementInfo = bot->m_movementInfo;
+            movementInfo.guid = bot->GetGUID();
+            movementInfo.RemoveMovementFlag(MOVEMENTFLAG_MASK_CHANGING_POSITION | MOVEMENTFLAG_HOVER);
             if (forceRoot)
             {
-                bot->m_movementInfo.RemoveMovementFlag(MOVEMENTFLAG_MASK_MOVING_FLY);
-                bot->m_movementInfo.AddMovementFlag(MOVEMENTFLAG_ROOT);
+                movementInfo.RemoveMovementFlag(MOVEMENTFLAG_MASK_MOVING_FLY);
+                movementInfo.AddMovementFlag(MOVEMENTFLAG_ROOT);
                 bot->StopMoving();
             }
             else
-                bot->m_movementInfo.RemoveMovementFlag(MOVEMENTFLAG_ROOT);
+                movementInfo.RemoveMovementFlag(MOVEMENTFLAG_ROOT);
+
+            if (guid == bot->GetGUID())
+            {
+                WorldPacket ack(forceRoot ? CMSG_FORCE_MOVE_ROOT_ACK : CMSG_FORCE_MOVE_UNROOT_ACK);
+                ack << bot->GetPackGUID();
+                ack << counter;
+                bot->GetSession()->WriteMovementInfo(&ack, &movementInfo);
+                bot->GetSession()->HandleMoveRootAck(ack);
+            }
+            else
+                bot->m_movementInfo = movementInfo;
 
             return;
         }
@@ -3841,7 +3859,8 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget)
         LootObject loot = *aiObjectContext->GetValue<LootObject>("loot target");
         GameObject* go = GetGameObject(loot.guid);
         // Use the loot-target object if it exists and is spawned, and either no item was given or the item is its key.
-        if (go && go->isSpawned() && (!itemTarget || itemTarget->GetEntry() == loot.reqItem))
+        if (go && go->isSpawned() && (!itemTarget || itemTarget->GetEntry() == loot.reqItem) &&
+            bot->CanUseGameObjectNow() && go->CanBeUsedDirectlyBy(bot))
         {
             switch (go->GetGoType())
             {
@@ -6294,7 +6313,7 @@ void PlayerbotAI::ImbueItem(Item* item, uint32 targetFlag, ObjectGuid targetGUID
     if (targetFlag & (TARGET_FLAG_UNIT | TARGET_FLAG_ITEM | TARGET_FLAG_GAMEOBJECT))
         *packet << targetGUID.WriteAsPacked();
 
-    bot->GetSession()->QueuePacket(packet);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
 }
 
 void PlayerbotAI::EnchantItemT(uint32 spellid, uint8 slot)
@@ -6371,7 +6390,7 @@ bool PlayerbotAI::CanMove()
     // Common CC effects, ordered by frequency: rooted > charmed > frozen > polymorphed.
     // NOTE: Can't find proper way to check if bot is rooted or charmed w/o additional
     // vehicle check -- when a passenger is added, they become rooted and charmed.
-    if (!bot->GetVehicle() && (bot->IsRooted() || bot->IsCharmed()))
+    if (!bot->GetVehicle() && (bot->IsRooted() || bot->IsCharmed() || bot->IsRootEnforced()))
         return false;
     if (bot->isFrozen() || bot->IsPolymorphed())
         return false;
@@ -6402,6 +6421,35 @@ bool PlayerbotAI::IsInRealGuild()
 
 void PlayerbotAI::QueueChatResponse(const ChatQueuedReply chatReply) { chatReplies.push_back(std::move(chatReply)); }
 
+bool PlayerbotAI::CanSpellClick(Unit* clicker, Unit* target)
+{
+    return clicker && target && target->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) &&
+           !target->HasUnitFlag2(UNIT_FLAG2_PREVENT_SPELL_CLICK) &&
+           target->IsWithinDistInMap(clicker, INTERACTION_DISTANCE);
+}
+
+bool PlayerbotAI::QueueBotPacket(WorldSession* session, WorldPacket* packet, std::size_t reservePackets)
+{
+    if (!session || !packet)
+    {
+        delete packet;
+        return false;
+    }
+
+    // Keep bot-injected packets far below WorldSession's receive queue disconnect cap.
+    constexpr std::size_t MAX_BOT_QUEUED_PACKETS = 64;
+    constexpr std::size_t MAX_BOT_QUEUED_BYTES = 64 * 1024;
+    if (session->GetRecvQueueCount() + reservePackets > MAX_BOT_QUEUED_PACKETS ||
+        session->GetRecvQueueBytes() + packet->size() * reservePackets > MAX_BOT_QUEUED_BYTES)
+    {
+        delete packet;
+        return false;
+    }
+
+    session->QueuePacket(packet);
+    return true;
+}
+
 bool PlayerbotAI::EqualLowercaseName(std::string s1, std::string s2)
 {
     if (s1.length() != s2.length())
@@ -6419,7 +6467,8 @@ bool PlayerbotAI::EqualLowercaseName(std::string s1, std::string s2)
 }
 
 // A custom CanEquipItem (remove AutoUnequipOffhand in FindEquipSlot to prevent unequip on `item usage` calculation)
-InventoryResult PlayerbotAI::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool swap, bool not_loading) const
+InventoryResult PlayerbotAI::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool swap, bool not_loading,
+    uint32* itemLimitCategory) const
 {
     dest = 0;
     if (pItem)
@@ -6497,7 +6546,8 @@ InventoryResult PlayerbotAI::CanEquipItem(uint8 slot, uint16& dest, Item* pItem,
             if (ignore == uint8(NULL_SLOT) || pItem != bot->GetItemByPos(INVENTORY_SLOT_BAG_0, ignore))
                 ignore = eslot;
 
-            InventoryResult res2 = bot->CanEquipUniqueItem(pItem, swap ? ignore : uint8(NULL_SLOT));
+            InventoryResult res2 = bot->CanEquipUniqueItem(pItem, swap ? ignore : uint8(NULL_SLOT), 1,
+                itemLimitCategory);
             if (res2 != EQUIP_ERR_OK)
                 return res2;
 

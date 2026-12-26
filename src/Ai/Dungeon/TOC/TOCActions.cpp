@@ -711,6 +711,8 @@ bool ToCMountAction::EnterVehicle(Unit* vehicleBase, bool moveIfFar)
 
     bot->GetMotionMaster()->Clear();
     bot->StopMoving();
+    if (!PlayerbotAI::CanSpellClick(bot, vehicleBase))
+        return false;
     vehicleBase->HandleSpellClick(bot);
 
     if (!bot->IsOnVehicle(vehicleBase))

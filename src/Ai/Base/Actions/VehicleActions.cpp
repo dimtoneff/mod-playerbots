@@ -84,6 +84,8 @@ bool EnterVehicleAction::EnterVehicle(Unit* vehicleBase, bool moveIfFar)
 
     if (dist > INTERACTION_DISTANCE)
         return MoveTo(vehicleBase);
+    if (!PlayerbotAI::CanSpellClick(bot, vehicleBase))
+        return false;
     // Use HandleSpellClick instead of Unit::EnterVehicle to handle special vehicle script (ulduar)
     vehicleBase->HandleSpellClick(bot);
 
