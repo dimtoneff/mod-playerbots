@@ -577,7 +577,7 @@ bool LootObjectStack::IsLootPending()
             {
                 WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
                 *packet << guid;
-                PlayerbotAI::QueueBotPacket(session, packet);
+                session->QueuePacket(packet);
             }
         }
         CancelLoot(guid);

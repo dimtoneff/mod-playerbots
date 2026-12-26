@@ -1054,7 +1054,7 @@ void PlayerbotAI::LeaveOrDisbandGroup()
         return;
 
     WorldPacket* packet = new WorldPacket(CMSG_GROUP_DISBAND);
-    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+    bot->GetSession()->QueuePacket(packet);
 }
 
 bool PlayerbotAI::IsAllowedCommand(std::string const text)
@@ -1468,7 +1468,7 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
                 ack.append(miData.contents() + miData.rpos(), miData.wpos() - miData.rpos());
                 // OnPacketSent runs inside Unit::SendMoveRoot before OnMoveRootSent arms the
                 // pending counter, so queue the ack for session update instead of handling it inline.
-                QueueBotPacket(bot->GetSession(), new WorldPacket(ack));
+                bot->GetSession()->QueuePacket(new WorldPacket(ack));
             }
             else
                 bot->m_movementInfo = movementInfo;
@@ -6325,7 +6325,7 @@ void PlayerbotAI::ImbueItem(Item* item, uint32 targetFlag, ObjectGuid targetGUID
     if (targetFlag & (TARGET_FLAG_UNIT | TARGET_FLAG_ITEM | TARGET_FLAG_GAMEOBJECT))
         *packet << targetGUID.WriteAsPacked();
 
-    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+    bot->GetSession()->QueuePacket(packet);
 }
 
 void PlayerbotAI::EnchantItemT(uint32 spellid, uint8 slot)
@@ -6438,28 +6438,6 @@ bool PlayerbotAI::CanSpellClick(Unit* clicker, Unit* target)
     return clicker && target && target->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) &&
            !target->HasUnitFlag2(UNIT_FLAG2_PREVENT_SPELL_CLICK) &&
            target->IsWithinDistInMap(clicker, INTERACTION_DISTANCE);
-}
-
-bool PlayerbotAI::QueueBotPacket(WorldSession* session, WorldPacket* packet, std::size_t reservePackets)
-{
-    if (!session || !packet)
-    {
-        delete packet;
-        return false;
-    }
-
-    // Keep bot-injected packets far below WorldSession's receive queue disconnect cap.
-    constexpr std::size_t MAX_BOT_QUEUED_PACKETS = 64;
-    constexpr std::size_t MAX_BOT_QUEUED_BYTES = 64 * 1024;
-    if (session->GetRecvQueueCount() + reservePackets > MAX_BOT_QUEUED_PACKETS ||
-        session->GetRecvQueueBytes() + packet->size() * reservePackets > MAX_BOT_QUEUED_BYTES)
-    {
-        delete packet;
-        return false;
-    }
-
-    session->QueuePacket(packet);
-    return true;
 }
 
 bool PlayerbotAI::EqualLowercaseName(std::string s1, std::string s2)

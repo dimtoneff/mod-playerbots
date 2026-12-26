@@ -559,7 +559,7 @@ bool BGJoinAction::JoinQueue(uint32 type)
         packet = new WorldPacket(CMSG_BATTLEMASTER_JOIN_ARENA, 20);
         *packet << unit->GetGUID() << arenaslot << asGroup << uint8(isRated);
     }
-    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+    bot->GetSession()->QueuePacket(packet);
     return true;
 }
 
@@ -689,7 +689,7 @@ bool BGLeaveAction::Execute(Event /*event*/)
 
     WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
     packet << type << unk2 << (uint32)_bgTypeId << unk << uint8(0);
-    PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(packet));
+    bot->GetSession()->QueuePacket(new WorldPacket(packet));
 
     if (IsRandomBot)
         botAI->SetMaster(nullptr);
@@ -919,7 +919,7 @@ bool BGStatusAction::Execute(Event event)
 
                     WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
                     packet << type << unk2 << (uint32)_bgTypeId << unk << action;
-                    PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(packet));
+                    bot->GetSession()->QueuePacket(new WorldPacket(packet));
 
                     botAI->ResetStrategies(false);
                     if (!bot->GetBattleground())
@@ -974,7 +974,7 @@ bool BGStatusAction::Execute(Event event)
             WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
             action = 0;
             packet << type << unk2 << (uint32)_bgTypeId << unk << action;
-            PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(packet));
+            bot->GetSession()->QueuePacket(new WorldPacket(packet));
 
             botAI->ResetStrategies(!IsRandomBot);
             botAI->GetAiObjectContext()->GetValue<uint32>("bg type")->Set(0);
@@ -1041,7 +1041,7 @@ bool BGStatusAction::Execute(Event event)
 
         WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
         packet << type << unk2 << (uint32)_bgTypeId << unk << action;
-        PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(packet));
+        bot->GetSession()->QueuePacket(new WorldPacket(packet));
 
         botAI->ResetStrategies(false);
         if (!bot->GetBattleground())

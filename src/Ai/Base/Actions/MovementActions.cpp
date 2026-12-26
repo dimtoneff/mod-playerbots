@@ -3039,7 +3039,7 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
 
                 WorldPacket packet(CMSG_GAMEOBJ_USE);
                 packet << guid;
-                PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(packet));
+                bot->GetSession()->QueuePacket(new WorldPacket(packet));
                 return true;
             }
             return false;

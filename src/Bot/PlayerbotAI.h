@@ -610,7 +610,6 @@ public:
     bool IsInRealGuild();
     static std::vector<std::string> dispel_whitelist;
     bool EqualLowercaseName(std::string s1, std::string s2);
-    static bool QueueBotPacket(WorldSession* session, WorldPacket* packet, std::size_t reservePackets = 1);
     static bool CanSpellClick(Unit* clicker, Unit* target);
     InventoryResult CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool swap, bool not_loading = true,
         uint32* itemLimitCategory = nullptr) const;

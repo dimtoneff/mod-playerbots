@@ -63,7 +63,7 @@ void GuidManageAction::SendPacket(WorldPacket const& packet)
     // make a heap copy because QueuePacket takes ownership
     WorldPacket* data = new WorldPacket(packet);
 
-    PlayerbotAI::QueueBotPacket(bot->GetSession(), data);
+    bot->GetSession()->QueuePacket(data);
 }
 
 bool GuidManageAction::Execute(Event event)

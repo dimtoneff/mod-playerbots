@@ -57,7 +57,7 @@ bool BuyPetitionAction::Execute(Event /*event*/)
 
         // The petition handlers are not map-thread safe; the session queue runs
         // them on the world thread.
-        PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(data));
+        bot->GetSession()->QueuePacket(new WorldPacket(data));
 
         return true;
     }
@@ -141,7 +141,7 @@ bool PetitionOfferAction::Execute(Event event)
         return false;
     }
 
-    PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(data));
+    bot->GetSession()->QueuePacket(new WorldPacket(data));
 
     result = CharacterDatabase.Query("SELECT playerguid FROM petition_sign WHERE petitionguid = {}",
                                      petitions.front()->GetGUID().GetCounter());

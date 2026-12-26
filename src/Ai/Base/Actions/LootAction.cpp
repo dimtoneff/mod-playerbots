@@ -33,7 +33,7 @@ void QueueLootRelease(Player* bot, ObjectGuid guid)
 
     WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
     *packet << guid;
-    PlayerbotAI::QueueBotPacket(session, packet);
+    session->QueuePacket(packet);
 }
 
 // Blood of Innocents is a quest item, so the item class is ignored. Troll Sweat (gray) is listed for a lock.
@@ -113,7 +113,7 @@ bool LootAction::Execute(Event /*event*/)
     {
         WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
         *packet << prevLoot.guid;
-        PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+        bot->GetSession()->QueuePacket(packet);
     }
 
     context->GetValue<LootObject>("loot target")->Set(lootObject);
@@ -223,7 +223,7 @@ bool OpenLootAction::DoLoot(LootObject& lootObject)
     {
         WorldPacket* packet = new WorldPacket(CMSG_LOOT, 8);
         *packet << lootObject.guid;
-        PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+        bot->GetSession()->QueuePacket(packet);
         // bot->GetSession()->HandleLootOpcode(packet);
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.LootDelay);
         return true;
@@ -555,7 +555,7 @@ bool StoreLootAction::Execute(Event event)
     if (gold > 0 && !clothScavengingOnly)
     {
         WorldPacket* packet = new WorldPacket(CMSG_LOOT_MONEY, 0);
-        PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+        bot->GetSession()->QueuePacket(packet);
         // bot->GetSession()->HandleLootMoneyOpcode(packet);
     }
 
@@ -656,7 +656,7 @@ bool StoreLootAction::Execute(Event event)
 
         WorldPacket* packet = new WorldPacket(CMSG_AUTOSTORE_LOOT_ITEM, 1);
         *packet << itemindex;
-        PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
+        bot->GetSession()->QueuePacket(packet);
         // bot->GetSession()->HandleAutostoreLootItemOpcode(packet);
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.LootDelay);
         ++autostored;
