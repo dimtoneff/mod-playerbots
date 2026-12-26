@@ -1454,11 +1454,21 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
 
             if (guid == bot->GetGUID())
             {
+                // HandleMoveRootAck reads [guid][counter] followed by the MovementInfo body
+                // without a second guid. WriteMovementInfo prepends the guid itself, so skip it.
+                WorldPacket miData;
+                bot->GetSession()->WriteMovementInfo(&miData, &movementInfo);
+                miData.rpos(0);
+                ObjectGuid writtenGuid;
+                miData >> writtenGuid.ReadAsPacked();
+
                 WorldPacket ack(forceRoot ? CMSG_FORCE_MOVE_ROOT_ACK : CMSG_FORCE_MOVE_UNROOT_ACK);
                 ack << bot->GetPackGUID();
                 ack << counter;
-                bot->GetSession()->WriteMovementInfo(&ack, &movementInfo);
-                bot->GetSession()->HandleMoveRootAck(ack);
+                ack.append(miData.contents() + miData.rpos(), miData.wpos() - miData.rpos());
+                // OnPacketSent runs inside Unit::SendMoveRoot before OnMoveRootSent arms the
+                // pending counter, so queue the ack for session update instead of handling it inline.
+                QueueBotPacket(bot->GetSession(), new WorldPacket(ack));
             }
             else
                 bot->m_movementInfo = movementInfo;
@@ -3859,8 +3869,7 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget)
         LootObject loot = *aiObjectContext->GetValue<LootObject>("loot target");
         GameObject* go = GetGameObject(loot.guid);
         // Use the loot-target object if it exists and is spawned, and either no item was given or the item is its key.
-        if (go && go->isSpawned() && (!itemTarget || itemTarget->GetEntry() == loot.reqItem) &&
-            bot->CanUseGameObjectNow() && go->CanBeUsedDirectlyBy(bot))
+        if (go && go->isSpawned() && (!itemTarget || itemTarget->GetEntry() == loot.reqItem))
         {
             switch (go->GetGoType())
             {
@@ -3875,9 +3884,12 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget)
                     break;
                 default:
                 {
-                    WorldPacket packetgouse(CMSG_GAMEOBJ_USE, 8);
-                    packetgouse << loot.guid;
-                    bot->GetSession()->HandleGameObjectUseOpcode(packetgouse);
+                    if (bot->CanUseGameObjectNow() && go->CanBeUsedDirectlyBy(bot))
+                    {
+                        WorldPacket packetgouse(CMSG_GAMEOBJ_USE, 8);
+                        packetgouse << loot.guid;
+                        bot->GetSession()->HandleGameObjectUseOpcode(packetgouse);
+                    }
                     break;
                 }
             }
@@ -6471,6 +6483,8 @@ InventoryResult PlayerbotAI::CanEquipItem(uint8 slot, uint16& dest, Item* pItem,
     uint32* itemLimitCategory) const
 {
     dest = 0;
+    if (itemLimitCategory)
+        *itemLimitCategory = 0;
     if (pItem)
     {
         LOG_DEBUG("entities.player.items", "STORAGE: CanEquipItem slot = {}, item = {}, count = {}", slot,
