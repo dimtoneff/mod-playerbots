@@ -21,6 +21,8 @@
 #include "UseItemAction.h"
 #include <algorithm>
 
+constexpr uint32 SPELL_NORTHERN_CLOTH_SCAVENGING = 59390;
+
 namespace
 {
 void QueueLootRelease(Player* bot, ObjectGuid guid)
@@ -120,9 +122,20 @@ bool LootAction::Execute(Event /*event*/)
 
 bool LootAction::isUseful()
 {
-    if (!sPlayerbotAIConfig.FreeMethodLoot && bot->GetGroup() && bot->GetGroup()->GetLootMethod() == FREE_FOR_ALL &&
-        !IsSelfBot(bot))
-        return false;
+    if (LootObject::IsClothScavengingGroupRestricted(bot))
+    {
+        if (!bot->HasAura(SPELL_NORTHERN_CLOTH_SCAVENGING))
+            return false;
+
+        LootObject lootTarget = AI_VALUE(LootObject, "loot target");
+        LootObject nearest = AI_VALUE(LootObject, "nearest loot");
+        bool const targetHasOwnLoot = !lootTarget.IsEmpty() &&
+                                      LootObject::HasOwnClothScavengingLoot(bot, botAI->GetCreature(lootTarget.guid));
+        bool const nearestHasOwnLoot = !nearest.IsEmpty() &&
+                                       LootObject::HasOwnClothScavengingLoot(bot, botAI->GetCreature(nearest.guid));
+        if (!targetHasOwnLoot && !nearestHasOwnLoot)
+            return false;
+    }
 
     LootObject lootTarget = AI_VALUE(LootObject, "loot target");
     LootObject nearest = AI_VALUE(LootObject, "nearest loot");
@@ -530,8 +543,16 @@ bool StoreLootAction::Execute(Event event)
         bot->SetLootGUID(guid);
 
     std::vector<Player*> const questLootReceivers = LootObject::GetQuestLootReceivers(bot, guid.IsCreatureOrVehicle());
+    bool const clothScavengingOnly = LootObject::IsClothScavengingGroupRestricted(bot);
 
-    if (gold > 0)
+    std::vector<uint8> allowedSlots;
+    if (clothScavengingOnly && loot_type == LOOT_CORPSE)
+    {
+        // LootView sends uint8(ci->index) — the raw index into loot.items for conditional slots.
+        allowedSlots = LootObject::GetOwnClothScavengingSlots(bot, botAI->GetCreature(guid));
+    }
+
+    if (gold > 0 && !clothScavengingOnly)
     {
         WorldPacket* packet = new WorldPacket(CMSG_LOOT_MONEY, 0);
         bot->GetSession()->QueuePacket(packet);
@@ -556,19 +577,37 @@ bool StoreLootAction::Execute(Event event)
         if (lootslot_type != LOOT_SLOT_TYPE_ALLOW_LOOT && lootslot_type != LOOT_SLOT_TYPE_OWNER)
             continue;
 
-        if (loot_type != LOOT_SKINNING && !IsLootAllowed(itemid, botAI))
+        if (clothScavengingOnly)
+        {
+            // NormalLootStrategy can reject cloth; the bot's own bonus cloth is explicitly allowed.
+            if (loot_type != LOOT_CORPSE ||
+                std::find(allowedSlots.begin(), allowedSlots.end(), itemindex) == allowedSlots.end())
+                continue;
+        }
+        else if (loot_type != LOOT_SKINNING && !IsLootAllowed(itemid, botAI))
             continue;
 
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemid);
         if (!proto)
             continue;
 
+        if (clothScavengingOnly)
+        {
+            uint32 const max = proto->MaxCount;
+            if (max > 0 && bot->HasItemCount(itemid, max, true))
+                continue;
+
+            ItemPosCountVec dest;
+            if (bot->CanStoreNewItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, dest, itemid, itemcount) != EQUIP_ERR_OK)
+                continue;
+        }
+
         // Opening spells deliver gameobject loot as LOOT_SKINNING, which skips IsLootAllowed above.
         if (loot_type == LOOT_SKINNING && ShouldLeaveForReceivers(proto, questLootReceivers))
             continue;
 
         // Skip loot that isn't useful when bags are nearly full.
-        if (!IsRealPlayer(botAI->GetMaster()) && AI_VALUE(uint8, "bag space") > 80)
+        if (!clothScavengingOnly && !IsRealPlayer(botAI->GetMaster()) && AI_VALUE(uint8, "bag space") > 80)
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", itemid);
             bool const isUsefulItem = proto->StartQuest ||

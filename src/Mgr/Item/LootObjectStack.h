@@ -13,6 +13,7 @@
 #include <vector>
 
 class AiObjectContext;
+class Creature;
 class Player;
 class WorldObject;
 
@@ -53,6 +54,9 @@ public:
     void Refresh(Player* bot, ObjectGuid guid);
     WorldObject* GetWorldObject(Player* bot);
     static std::vector<Player*> GetQuestLootReceivers(Player* bot, bool corpse = false);
+    static bool IsClothScavengingGroupRestricted(Player* bot);
+    static bool HasOwnClothScavengingLoot(Player* bot, Creature* creature);
+    static std::vector<uint8> GetOwnClothScavengingSlots(Player* bot, Creature* creature);
     uint32 GetLockType() const { return _lockType; }
     ObjectGuid guid;
 

@@ -5,16 +5,21 @@
  */
 
 #include "LootObjectStack.h"
+#include "ConditionMgr.h"
+#include "Group.h"
 #include "LootMgr.h"
 #include "Object.h"
 #include "ObjectAccessor.h"
+#include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "Unit.h"
 #include <algorithm>
+#include <limits>
 
 #define MAX_LOOT_OBJECT_COUNT 200
 
 constexpr uint8 MAX_LOOT_RETRY_ATTEMPTS = 5;
+constexpr uint32 SPELL_NORTHERN_CLOTH_SCAVENGING = 59390;
 constexpr std::chrono::seconds LOOT_RETRY_MIN_DELAY(1);
 constexpr std::chrono::seconds LOOT_RETRY_MAX_DELAY(16);
 
@@ -24,6 +29,14 @@ bool IsGatheringSkill(uint32 skillId)
 {
     return skillId == SKILL_SKINNING || skillId == SKILL_HERBALISM || skillId == SKILL_MINING ||
            skillId == SKILL_ENGINEERING;
+}
+
+bool IsClothScavengingItem(LootItem const& item)
+{
+    return std::ranges::any_of(item.conditions, [](Condition const* cond)
+    {
+        return cond && cond->ConditionType == CONDITION_AURA && cond->ConditionValue1 == SPELL_NORTHERN_CLOTH_SCAVENGING;
+    });
 }
 }  // namespace
 
@@ -309,6 +322,53 @@ std::vector<Player*> LootObject::GetQuestLootReceivers(Player* bot, bool corpse)
     return receivers;
 }
 
+bool LootObject::IsClothScavengingGroupRestricted(Player* bot)
+{
+    Group* group = bot ? bot->GetGroup() : nullptr;
+    return !sPlayerbotAIConfig.FreeMethodLoot && group && group->GetLootMethod() == FREE_FOR_ALL && !IsSelfBot(bot);
+}
+
+bool LootObject::HasOwnClothScavengingLoot(Player* bot, Creature* creature)
+{
+    if (!creature || creature->getDeathState() != DeathState::Corpse || !bot ||
+        !bot->HasAura(SPELL_NORTHERN_CLOTH_SCAVENGING) || !creature->HasDynamicFlag(UNIT_DYNFLAG_LOOTABLE) ||
+        creature->loot.isLooted())
+        return false;
+
+    Loot& loot = creature->loot;
+    auto itr = loot.GetPlayerNonQuestNonFFAConditionalItems().find(bot->GetGUID());
+    if (itr == loot.GetPlayerNonQuestNonFFAConditionalItems().end())
+        return false;
+
+    return std::ranges::any_of(*itr->second, [&loot](QuestItem const& qItem)
+    {
+        return !qItem.is_looted && qItem.index < loot.items.size() && !loot.items[qItem.index].is_looted &&
+               IsClothScavengingItem(loot.items[qItem.index]);
+    });
+}
+
+std::vector<uint8> LootObject::GetOwnClothScavengingSlots(Player* bot, Creature* creature)
+{
+    std::vector<uint8> slots;
+    if (!creature || creature->getDeathState() != DeathState::Corpse || !bot ||
+        !bot->HasAura(SPELL_NORTHERN_CLOTH_SCAVENGING))
+        return slots;
+
+    Loot& loot = creature->loot;
+    auto itr = loot.GetPlayerNonQuestNonFFAConditionalItems().find(bot->GetGUID());
+    if (itr == loot.GetPlayerNonQuestNonFFAConditionalItems().end())
+        return slots;
+
+    for (QuestItem const& qItem : *itr->second)
+    {
+        if (!qItem.is_looted && qItem.index < loot.items.size() && !loot.items[qItem.index].is_looted &&
+            IsClothScavengingItem(loot.items[qItem.index]) && qItem.index <= std::numeric_limits<uint8>::max())
+            slots.push_back(uint8(qItem.index));
+    }
+
+    return slots;
+}
+
 WorldObject* LootObject::GetWorldObject(Player* bot)
 {
     Refresh(bot, guid);
@@ -375,12 +435,19 @@ bool LootObject::IsLootPossible(Player* bot)
         // Gathering does not need loot rights.
         if (!bot->isAllowedToLoot(creature) && !IsGatheringSkill(skillId))
             return false;
+
+        if (IsClothScavengingGroupRestricted(bot) && !IsGatheringSkill(skillId) &&
+            !HasOwnClothScavengingLoot(bot, creature))
+            return false;
     }
 
     // Prevent bot from running to chests that are unlootable (e.g. Gunship Armory before completing the event) or on
     // respawn time
     GameObject* go = botAI->GetGameObject(guid);
     if (go && (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned()))
+        return false;
+
+    if (go && IsClothScavengingGroupRestricted(bot))
         return false;
 
     // Conditional objects (quest chests, goobers, ...) are gated client-side on quest state.
