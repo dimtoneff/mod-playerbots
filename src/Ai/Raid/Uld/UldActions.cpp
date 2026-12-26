@@ -312,6 +312,8 @@ bool FlameLeviathanEnterVehicleAction::EnterVehicle(Unit* vehicleBase, bool move
         return MoveTo(vehicleBase);
 
     botAI->RemoveShapeshift();
+    if (!PlayerbotAI::CanSpellClick(bot, vehicleBase))
+        return false;
     // Use HandleSpellClick instead of Unit::EnterVehicle to handle special vehicle script (ulduar)
     vehicleBase->HandleSpellClick(bot);
 
@@ -1003,6 +1005,9 @@ bool RazorscaleHarpoonAction::Execute(Event /*event*/)
     }
 
     SetNextMovementDelay(1000);
+
+    if (!bot->CanUseGameObjectNow() || !closestHarpoon->CanBeUsedDirectlyBy(bot))
+        return false;
 
     // Interact with the harpoon
     {
@@ -2812,6 +2817,9 @@ bool YoggSaronUsePortalAction::Execute(Event /*event*/)
     FollowMasterStrategy followMasterStrategy(botAI);
     if (botAI->HasStrategy(followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
         botAI->ChangeStrategy(ADD_STRATEGY_CHAR + followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT);
+
+    if (!PlayerbotAI::CanSpellClick(bot, assignedPortal))
+        return false;
 
     return assignedPortal->HandleSpellClick(bot);
 }

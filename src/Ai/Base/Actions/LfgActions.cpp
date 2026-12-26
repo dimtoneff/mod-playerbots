@@ -192,7 +192,7 @@ bool LfgJoinAction::JoinLFG()
     // Needs
     *data << (uint8)3 << (uint8)0 << (uint8)0 << (uint8)0;
     *data << _gs;
-    bot->GetSession()->QueuePacket(data);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), data);
 
     return true;
 }
@@ -207,7 +207,7 @@ bool LfgRoleCheckAction::Execute(Event /*event*/)
 
         WorldPacket* packet = new WorldPacket(CMSG_LFG_SET_ROLES);
         *packet << (uint8)newRoles;
-        bot->GetSession()->QueuePacket(packet);
+        PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
         // sLFGMgr->SetRoles(bot->GetGUID(), newRoles);
         // sLFGMgr->UpdateRoleCheck(group->GetGUID(), bot->GetGUID(), newRoles);
 
@@ -231,7 +231,7 @@ bool LfgAcceptAction::Execute(Event event)
         {
             WorldPacket* packet = new WorldPacket(CMSG_LFG_PROPOSAL_RESULT);
             *packet << id << false;
-            bot->GetSession()->QueuePacket(packet);
+            PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
             return true;
         }
 
@@ -240,7 +240,7 @@ bool LfgAcceptAction::Execute(Event event)
 
         WorldPacket* packet = new WorldPacket(CMSG_LFG_PROPOSAL_RESULT);
         *packet << id << true;
-        bot->GetSession()->QueuePacket(packet);
+        PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
 
         if (RandomPlayerbotMgr::instance().IsRandomBot(bot) && !bot->GetGroup())
         {
@@ -266,7 +266,7 @@ bool LfgAcceptAction::Execute(Event event)
             {
                 WorldPacket* packet = new WorldPacket(CMSG_LFG_PROPOSAL_RESULT);
                 *packet << id << false;
-                bot->GetSession()->QueuePacket(packet);
+                PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
                 return true;
             }
 
@@ -275,7 +275,7 @@ bool LfgAcceptAction::Execute(Event event)
 
             WorldPacket* packet = new WorldPacket(CMSG_LFG_PROPOSAL_RESULT);
             *packet << id << true;
-            bot->GetSession()->QueuePacket(packet);
+            PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
 
             if (RandomPlayerbotMgr::instance().IsRandomBot(bot) && !bot->GetGroup())
             {
@@ -311,7 +311,7 @@ bool LfgLeaveAction::Execute(Event /*event*/)
         return false;
 
     WorldPacket* packet = new WorldPacket(CMSG_LFG_LEAVE);
-    bot->GetSession()->QueuePacket(packet);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
     // sLFGMgr->LeaveLfg(bot->GetGUID());
     return true;
 }
@@ -333,7 +333,7 @@ bool LfgTeleportAction::Execute(Event event)
 
     WorldPacket* packet = new WorldPacket(CMSG_LFG_TELEPORT);
     *packet << out;
-    bot->GetSession()->QueuePacket(packet);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), packet);
     // sLFGMgr->TeleportPlayer(bot, out);
 
     return true;

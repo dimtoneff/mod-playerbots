@@ -35,6 +35,9 @@ bool Aq20UseCrystalAction::Execute(Event /*event*/)
                 RaidAq20Utils::GetOssirianDebuffTimeRemaining(boss) > 5000)
                 return false;
 
+            if (!bot->CanUseGameObjectNow() || !crystal->CanBeUsedDirectlyBy(bot))
+                return false;
+
             // this makes crystal do its animation (then disappear after)
             WorldPacket data1(CMSG_GAMEOBJ_USE);
             data1 << crystal->GetGUID();

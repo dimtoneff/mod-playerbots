@@ -2225,15 +2225,16 @@ bool LadyVashjLootTaintedCoreAction::Execute(Event /*event*/)
 
     WorldPacket* openPacket = new WorldPacket(CMSG_LOOT, 8);
     *openPacket << tainted->GetGUID();
-    bot->GetSession()->QueuePacket(openPacket);
+    if (!PlayerbotAI::QueueBotPacket(bot->GetSession(), openPacket, 3))
+        return false;
 
     WorldPacket* storePacket = new WorldPacket(CMSG_AUTOSTORE_LOOT_ITEM, 1);
     *storePacket << static_cast<uint8>(coreSlot);
-    bot->GetSession()->QueuePacket(storePacket);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), storePacket);
 
     WorldPacket* releasePacket = new WorldPacket(CMSG_LOOT_RELEASE, 8);
     *releasePacket << tainted->GetGUID();
-    bot->GetSession()->QueuePacket(releasePacket);
+    PlayerbotAI::QueueBotPacket(bot->GetSession(), releasePacket);
 
     botAI->SetNextCheckDelay(sPlayerbotAIConfig.LootDelay); // 1s default, for realism before throw.
     return true;

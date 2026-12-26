@@ -3034,12 +3034,12 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
                     continue;
                 // AC has no "any type" value here. Give the real type, so that GOOBER portals also pass.
                 if (!bot->GetGameObjectIfCanInteractWith(guid,
-                        static_cast<GameobjectTypes>(go->GetGoType())))
+                        static_cast<GameobjectTypes>(go->GetGoType())) || !go->CanBeUsedDirectlyBy(bot))
                     continue;
 
                 WorldPacket packet(CMSG_GAMEOBJ_USE);
                 packet << guid;
-                bot->GetSession()->QueuePacket(new WorldPacket(packet));
+                PlayerbotAI::QueueBotPacket(bot->GetSession(), new WorldPacket(packet));
                 return true;
             }
             return false;

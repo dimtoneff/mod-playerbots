@@ -4811,6 +4811,9 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
                         bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
 
                     // Pick up the flag
+                    if (!bot->CanUseGameObjectNow() || !go->CanBeUsedDirectlyBy(bot))
+                        return false;
+
                     WorldPacket data(CMSG_GAMEOBJ_USE);
                     data << go->GetGUID();
                     bot->GetSession()->HandleGameObjectUseOpcode(data);
@@ -4872,6 +4875,9 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
                     }
 
                     // Pick up dropped flag
+                    if (!bot->CanUseGameObjectNow() || !go->CanBeUsedDirectlyBy(bot))
+                        return false;
+
                     WorldPacket data(CMSG_GAMEOBJ_USE);
                     data << go->GetGUID();
                     bot->GetSession()->HandleGameObjectUseOpcode(data);
@@ -5209,6 +5215,9 @@ bool BGTactics::IsLockedInsideKeep()
         // if close
         if (bot->IsWithinDistInMap(closestPortal, INTERACTION_DISTANCE))
         {
+            if (!bot->CanUseGameObjectNow() || !closestPortal->CanBeUsedDirectlyBy(bot))
+                return false;
+
             WorldPacket data(CMSG_GAMEOBJ_USE);
             data << closestPortal->GetGUID();
             bot->GetSession()->HandleGameObjectUseOpcode(data);

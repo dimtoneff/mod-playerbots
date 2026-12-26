@@ -107,9 +107,11 @@ bool LootRollAction::Execute(Event /*event*/)
         else if (vote == GREED && !sPlayerbotAIConfig.LootGreedRollLevel)
             vote = PASS;
 
-        // A refused Need becomes Greed. A refused Disenchant follows LootGreedRollLevel.
+        // A refused Need or Disenchant becomes Greed when allowed, otherwise Pass.
         if (!roll->IsVoteAllowed(bot->GetGUID(), vote))
-            vote = (vote == NEED || sPlayerbotAIConfig.LootGreedRollLevel) ? GREED : PASS;
+            vote = (vote == NEED || vote == DISENCHANT || sPlayerbotAIConfig.LootGreedRollLevel) ? GREED : PASS;
+        if (vote == GREED && !roll->IsVoteAllowed(bot->GetGUID(), vote))
+            vote = PASS;
 
         switch (group->GetLootMethod())
         {
@@ -200,9 +202,20 @@ bool MasterLootRollAction::Execute(Event event)
     if (!group)
         return false;
 
-    group->CountRollVote(bot->GetGUID(), creatureGuid, CalculateRollVote(proto));
+    RollVote vote = CalculateRollVote(proto);
+    for (Roll const* roll : group->GetRolls())
+    {
+        if (roll->lootedGUID != creatureGuid || roll->GetSlotFor(bot->GetGUID()) != itemSlot)
+            continue;
 
-    return true;
+        if (!roll->IsVoteAllowed(bot->GetGUID(), vote))
+            vote = (vote == NEED || vote == DISENCHANT || sPlayerbotAIConfig.LootGreedRollLevel) ? GREED : PASS;
+        if (vote == GREED && !roll->IsVoteAllowed(bot->GetGUID(), vote))
+            vote = PASS;
+        break;
+    }
+
+    return group->CountRollVote(bot->GetGUID(), creatureGuid, vote, itemSlot);
 }
 
 bool RollUniqueCheck(ItemTemplate const* proto, Player* bot)

@@ -200,6 +200,9 @@ bool EnterTwilightPortalAction::Execute(Event /*event*/)
     if (!portal->IsAtInteractDistance(bot))
         return MoveTo(portal, fmaxf(portal->GetInteractionDistance() - 1.0f, 0.0f));
 
+    if (!bot->CanUseGameObjectNow() || !portal->CanBeUsedDirectlyBy(bot))
+        return false;
+
     // Go through portal
     WorldPacket data1(CMSG_GAMEOBJ_USE);
     data1 << portal->GetGUID();
@@ -216,6 +219,9 @@ bool ExitTwilightPortalAction::Execute(Event /*event*/)
 
     if (!portal->IsAtInteractDistance(bot))
         return MoveTo(portal, fmaxf(portal->GetInteractionDistance() - 1.0f, 0.0f));
+
+    if (!bot->CanUseGameObjectNow() || !portal->CanBeUsedDirectlyBy(bot))
+        return false;
 
     // Go through portal
     WorldPacket data1(CMSG_GAMEOBJ_USE);
