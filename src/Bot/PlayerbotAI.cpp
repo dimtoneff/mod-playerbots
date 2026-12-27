@@ -1448,7 +1448,16 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
             // cached pos would yank the bot back to its last client movement (often the entrance).
             movementInfo.pos.Relocate(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
                                       bot->GetOrientation());
-            if (!bot->GetTransport())
+            if (Transport* transport = bot->GetTransport())
+            {
+                float x, y, z, o;
+                movementInfo.pos.GetPosition(x, y, z, o);
+                transport->CalculatePassengerOffset(x, y, z, &o);
+                movementInfo.AddMovementFlag(MOVEMENTFLAG_ONTRANSPORT);
+                movementInfo.transport.guid = transport->GetGUID();
+                movementInfo.transport.pos.Relocate(x, y, z, o);
+            }
+            else
             {
                 movementInfo.RemoveMovementFlag(MOVEMENTFLAG_ONTRANSPORT);
                 movementInfo.transport.Reset();
