@@ -73,7 +73,6 @@ constexpr uint32 SPELL_TITAN_GRIP = 49152;
 constexpr uint32 SPELL_DK_FROST_PRESENCE = 48263;
 constexpr uint32 SPELL_GRAVITY_LAPSE_TK = 39432;
 constexpr uint32 SPELL_GRAVITY_LAPSE_MGT = 44226;
-constexpr uint32 VEHICLE_FLAG_FIXED_POSITION = 0x00200000;
 }
 
 std::vector<std::string> PlayerbotAI::dispel_whitelist = {
@@ -3481,6 +3480,25 @@ bool PlayerbotAI::HasAnyAuraOf(Unit* player, ...)
     return false;
 }
 
+bool PlayerbotAI::IsSpellAllowedByOverrideBar(uint32 spellId) const
+{
+    OverrideSpellDataEntry const* overrideSpells = bot->GetOverrideSpellData();
+    if (!overrideSpells)
+        return true;
+
+    if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId))
+    {
+        bool const isAttackSpell = spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_ATTACK ||
+                                   spellInfo->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT) ||
+                                   spellInfo->HasAttribute(SPELL_ATTR2_AUTO_REPEAT);
+        if (isAttackSpell)
+            return true;
+    }
+
+    return (overrideSpells->flags & OVERRIDE_SPELL_DATA_FLAG_ALLOW_OTHER_SPELLS) != 0 ||
+           bot->HasOverrideSpell(spellId);
+}
+
 bool PlayerbotAI::CanCastSpell(std::string const name, Unit* target, Item* itemTarget)
 {
     return CanCastSpell(aiObjectContext->GetValue<uint32>("spell id", name)->Get(), target, true, itemTarget);
@@ -3550,6 +3568,12 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
 
         return false;
     }
+
+    if (spellInfo->EquippedItemClass >= 0 && !bot->HasItemFitToSpellRequirements(spellInfo, nullptr, true))
+        return false;
+
+    if (!IsSpellAllowedByOverrideBar(spellid))
+        return false;
 
     if ((bot->GetShapeshiftForm() == FORM_FLIGHT || bot->GetShapeshiftForm() == FORM_FLIGHT_EPIC) && !bot->IsInCombat())
     {
@@ -3664,6 +3688,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, GameObject* goTarget, bool checkH
     if (!spellInfo)
         return false;
 
+    if (!IsSpellAllowedByOverrideBar(spellid))
+        return false;
+
     int32 CastingTime = !spellInfo->IsChanneled() ? spellInfo->CalcCastTime(bot) : spellInfo->GetDuration();
     if (CastingTime > 0 && bot->isMoving())
         return false;
@@ -3718,6 +3745,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, float x, float y, float z, bool c
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellid);
     if (!spellInfo)
+        return false;
+
+    if (!IsSpellAllowedByOverrideBar(spellid))
         return false;
 
     if (!itemTarget)
@@ -3818,6 +3848,9 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget)
                 return true;
         }
     }
+
+    if (!IsSpellAllowedByOverrideBar(spellId))
+        return false;
 
     // aiObjectContext->GetValue<LastMovement&>("last movement")->Get().Set(nullptr);
     // aiObjectContext->GetValue<time_t>("stay time")->Set(0);
@@ -4100,6 +4133,9 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
     // aiObjectContext->GetValue<time_t>("stay time")->Set(0);
 
     // MotionMaster& mm = *bot->GetMotionMaster();
+
+    if (!IsSpellAllowedByOverrideBar(spellId))
+        return false;
 
     if ((bot->IsFlying() && !bot->HasAura(SPELL_GRAVITY_LAPSE_TK) && !bot->HasAura(SPELL_GRAVITY_LAPSE_MGT)) ||
         bot->HasUnitState(UNIT_STATE_IN_FLIGHT))
@@ -6516,7 +6552,7 @@ InventoryResult PlayerbotAI::CanEquipItem(uint8 slot, uint16& dest, Item* pItem,
             // check allowed level (extend range to upper values if MaxLevel more or equal max player level, this let GM
             // set high level with 1...max range items)
             if (ssd && ssd->MaxLevel < DEFAULT_MAX_LEVEL && ssd->MaxLevel < bot->GetLevel())
-                return EQUIP_ERR_ITEM_CANT_BE_EQUIPPED;
+                return EQUIP_ERR_SCALING_STAT_ITEM_LEVEL_EXCEEDED;
 
             uint8 eslot = FindEquipSlot(pProto, slot, swap);
             if (eslot == NULL_SLOT)

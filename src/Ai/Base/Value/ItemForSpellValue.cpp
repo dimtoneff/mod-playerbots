@@ -69,8 +69,8 @@ Item* ItemForSpellValue::Calculate()
 
 Item* ItemForSpellValue::GetItemFitsToSpellRequirements(uint8 slot, SpellInfo const* spellInfo)
 {
-    Item* const itemForSpell = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-    if (!itemForSpell || itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+    Item* const itemForSpell = bot->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, slot);
+    if (!itemForSpell || itemForSpell->IsBroken() || itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
         return nullptr;
 
     if (itemForSpell->IsFitToSpellRequirements(spellInfo))

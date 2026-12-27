@@ -31,6 +31,9 @@ bool ShareQuestAction::Execute(Event event)
         uint32 logQuest = bot->GetQuestSlotQuestId(slot);
         if (logQuest == entry)
         {
+            if (!bot->CanShareQuest(entry))
+                return false;
+
             WorldPacket p(CMSG_PUSHQUESTTOPARTY);
             p << entry;
             WorldPackets::Quest::PushQuestToParty pushQuest(std::move(p));
@@ -47,6 +50,9 @@ bool ShareQuestAction::Execute(Event event)
 
 bool AutoShareQuestAction::Execute(Event /*event*/)
 {
+    if (!bot->GetGroup())
+        return false;
+
     bool shared = false;
 
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
@@ -55,6 +61,9 @@ bool AutoShareQuestAction::Execute(Event /*event*/)
         Quest const* quest = sObjectMgr->GetQuestTemplate(logQuest);
 
         if (!quest)
+            continue;
+
+        if (!bot->CanShareQuest(logQuest))
             continue;
 
         bool partyNeedsQuest = false;

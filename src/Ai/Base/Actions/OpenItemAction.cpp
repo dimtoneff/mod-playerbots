@@ -20,8 +20,7 @@ bool OpenItemAction::Execute(Event /*event*/)
         uint8 bag = item->GetBagSlot();  // Retrieves the bag slot (0 for main inventory)
         uint8 slot = item->GetSlot();    // Retrieves the actual slot inside the bag
 
-        OpenItem(item, bag, slot);
-        return true;
+        return OpenItem(item, bag, slot);
     }
 
     if (Item* item = botAI->FindOpenJunkItem())
@@ -30,8 +29,12 @@ bool OpenItemAction::Execute(Event /*event*/)
     return false;
 }
 
-void OpenItemAction::OpenItem(Item* item, uint8 bag, uint8 slot)
+bool OpenItemAction::OpenItem(Item* item, uint8 bag, uint8 slot)
 {
+    if (OverrideSpellDataEntry const* overrideSpells = bot->GetOverrideSpellData())
+        if (!(overrideSpells->flags & OVERRIDE_SPELL_DATA_FLAG_ALLOW_ITEMS))
+            return false;
+
     ObjectGuid const itemGuid = item->GetGUID();
     std::ostringstream out;
     out << "Opened item: " << item->GetTemplate()->Name1;
@@ -46,4 +49,5 @@ void OpenItemAction::OpenItem(Item* item, uint8 bag, uint8 slot)
     botAI->GetAiObjectContext()->GetValue<LootObject>("loot target")->Set(lootObject);
 
     botAI->TellMaster(out.str());
+    return true;
 }

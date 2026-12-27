@@ -155,6 +155,10 @@ bool UseItemAction::UseItemOnItem(Item* item, Item* itemTarget) { return UseItem
 
 bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Unit* unitTarget)
 {
+    if (OverrideSpellDataEntry const* overrideSpells = bot->GetOverrideSpellData())
+        if (!(overrideSpells->flags & OVERRIDE_SPELL_DATA_FLAG_ALLOW_ITEMS))
+            return false;
+
     if (bot->CanUseItem(item) != EQUIP_ERR_OK)
         return false;
 

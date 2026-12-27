@@ -85,6 +85,7 @@ bool InventoryChangeFailureAction::Execute(Event event)
         messages[EQUIP_ERR_CANT_EQUIP_REPUTATION] = "Not enough reputation";
         messages[EQUIP_ERR_TOO_MANY_SPECIAL_BAGS] = "Too many special bags";
         messages[EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW] = "Cannot loot this right now";
+        messages[EQUIP_ERR_SCALING_STAT_ITEM_LEVEL_EXCEEDED] = "Item level is too high to equip";
     }
 
     WorldPacket p(event.getPacket());

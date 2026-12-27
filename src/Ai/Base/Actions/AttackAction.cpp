@@ -174,6 +174,10 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     //     bot->GetSession()->HandleCancelMountAuraOpcode(emptyPacket);
     // }
 
+    if (OverrideSpellDataEntry const* overrideSpells = bot->GetOverrideSpellData())
+        if (!(overrideSpells->flags & OVERRIDE_SPELL_DATA_FLAG_ALLOW_ATTACK))
+            return false;
+
     ObjectGuid guid = target->GetGUID();
     bot->SetSelection(target->GetGUID());
 
