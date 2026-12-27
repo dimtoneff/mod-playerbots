@@ -1446,12 +1446,17 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
             // (only HandleMoverRelocation writes it). HandleMoveRootAck -> ProcessMovementInfo ->
             // HandleMoverRelocation calls mover->UpdatePosition(movementInfo.pos), so echoing the
             // cached pos would yank the bot back to its last client movement (often the entrance).
-            movementInfo.pos.Relocate(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                                      bot->GetOrientation());
+            // While a teleport awaits its ACK, core keeps GetPosition() at the pre-teleport spot
+            // (Unit::SendTeleportPacket(oldPos) relocates back to it), so use the destination.
+            Position const& ackPos = bot->IsBeingTeleported()
+                                         ? static_cast<Position const&>(bot->GetTeleportDest())
+                                         : static_cast<Position const&>(*bot);
+            movementInfo.pos.Relocate(ackPos.GetPositionX(), ackPos.GetPositionY(), ackPos.GetPositionZ(),
+                                      ackPos.GetOrientation());
             if (Transport* transport = bot->GetTransport())
             {
                 float x, y, z, o;
-                movementInfo.pos.GetPosition(x, y, z, o);
+                ackPos.GetPosition(x, y, z, o);
                 transport->CalculatePassengerOffset(x, y, z, &o);
                 movementInfo.AddMovementFlag(MOVEMENTFLAG_ONTRANSPORT);
                 movementInfo.transport.guid = transport->GetGUID();
