@@ -55,6 +55,8 @@ private:
     static std::unordered_map<uint32, PreferredMountCache> mountCache;
     float CalculateDismountDistance() const;
     float CalculateMountDistance() const;
+    float GetMountedTravelLookahead() const;
+    float GetNearestEnemyDismountMargin(float lookahead, float scanRange) const;
     void Dismount();
     void ClearStaleFlightFlags();
     bool StopForMountCast() const;
