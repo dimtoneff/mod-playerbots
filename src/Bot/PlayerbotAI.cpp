@@ -1442,6 +1442,17 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
             bool const forceRoot = (packet.GetOpcode() == SMSG_FORCE_MOVE_ROOT);
             MovementInfo movementInfo = bot->m_movementInfo;
             movementInfo.guid = bot->GetGUID();
+            // Server-driven bots move via UpdatePosition/splines without refreshing m_movementInfo.pos
+            // (only HandleMoverRelocation writes it). HandleMoveRootAck -> ProcessMovementInfo ->
+            // HandleMoverRelocation calls mover->UpdatePosition(movementInfo.pos), so echoing the
+            // cached pos would yank the bot back to its last client movement (often the entrance).
+            movementInfo.pos.Relocate(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+                                      bot->GetOrientation());
+            if (!bot->GetTransport())
+            {
+                movementInfo.RemoveMovementFlag(MOVEMENTFLAG_ONTRANSPORT);
+                movementInfo.transport.Reset();
+            }
             movementInfo.RemoveMovementFlag(MOVEMENTFLAG_MASK_CHANGING_POSITION | MOVEMENTFLAG_HOVER);
             if (forceRoot)
             {
