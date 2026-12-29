@@ -430,6 +430,8 @@ public:
 
     void OnDestructPlayer(Player* player) override
     {
+        PlayerbotsMgr::instance().ForgetMaster(player);
+
         PlayerbotAI* botAI = PlayerbotsMgr::instance().GetPlayerbotAI(player);
 
         if (botAI != nullptr)
