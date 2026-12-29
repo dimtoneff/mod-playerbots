@@ -10,12 +10,8 @@
 #include "BattleGroundTactics.h"
 #include "BattlegroundEY.h"
 #include "BattlegroundWS.h"
-#include "CellImpl.h"
-#include "Creature.h"
 #include "DBCStores.h"
 #include "Event.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
 #include "LastMovementValue.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
@@ -24,10 +20,8 @@
 #include "ServerFacade.h"
 #include "SpellAuraEffects.h"
 #include "TravelAction.h"
-#include "World.h"
 
 #include <algorithm>
-#include <vector>
 
 static constexpr uint32 SPELL_COLD_WEATHER_FLYING = 54197;
 static constexpr float PARACHUTE_LAND_THRESHOLD = 15.0f;
@@ -36,15 +30,6 @@ static constexpr uint32 MOUNT_CAST_MARGIN_MS = 500;
 static constexpr int32 MOUNT_CAST_MAX_MS = 5000;
 static constexpr int32 MOUNT_ITEM_CAST_MS = 3000;
 static constexpr uint32 MOUNT_RETRY_DELAY_MS = 30000;
-// Stay at least 10 yards from any hostile creature, outside its aggro range, and one maximum AI
-// reaction interval of mounted travel ahead so bots dismount before pulling a pack.
-static constexpr float MIN_DISMOUNT_ENEMY_DISTANCE = 10.0f;
-static constexpr float DISMOUNT_AGGRO_MARGIN = 10.0f;
-static constexpr float MOUNT_REMOUNT_MARGIN = 12.0f;
-static constexpr float MAX_CREATURE_COMBAT_REACH = 20.0f;
-static constexpr float ENEMY_SCAN_RANGE = 105.0f;
-static constexpr float BASE_RUN_SPEED = 7.0f;
-static constexpr uint32 YIELD_STAGGER_MS = 200;
 
 // Preferred mounts per bot, loaded once at startup by LoadPreferredMounts()
 std::unordered_map<uint32, PreferredMountCache> CheckMountStateAction::mountCache;
@@ -139,47 +124,15 @@ bool CheckMountStateAction::Execute(Event /*event*/)
         shouldMount = true;
     }
 
-    bool const targetDismount = shouldDismount;
-    ShapeshiftForm const botForm = bot->GetShapeshiftForm();
-    bool const inTravelForm = botForm == FORM_TRAVEL || botForm == FORM_FLIGHT || botForm == FORM_FLIGHT_EPIC;
-    // Never travel mounted into an enemy pack: dismount before entering any nearby hostile's aggro
-    // range (and at least 10 yards away), and only mount when clear of nearby hostiles.
-    float const lookahead = GetMountedTravelLookahead();
-    float const maxAggroRange = MAX_AGGRO_RADIUS * sWorld->getRate(RATE_CREATURE_AGGRO);
-    float const scanRange = std::max(
-        ENEMY_SCAN_RANGE,
-        lookahead + maxAggroRange + MAX_CREATURE_COMBAT_REACH + DISMOUNT_AGGRO_MARGIN + MOUNT_REMOUNT_MARGIN);
-    // A flying bot must never be forced to dismount mid-air; it is checked once it lands.
-    bool const checkEnemies = !bot->IsFlying() && !bot->InBattleground() && !bot->InArena() &&
-                              (bot->IsMounted() || inTravelForm || shouldMount);
-    float const enemyMargin = checkEnemies ? GetNearestEnemyDismountMargin(lookahead, scanRange) : scanRange + 1.0f;
-    bool const enemyTooClose = enemyMargin <= 0.0f;
-    bool const enemyDismount = enemyTooClose && (bot->IsMounted() || inTravelForm);
-
-    shouldDismount = targetDismount || enemyDismount;
-    shouldMount = shouldMount && enemyMargin > MOUNT_REMOUNT_MARGIN;
-
     // If should dismount, or master (if any) is no longer in travel form, yet bot still is, remove the shapeshifts
-    if (targetDismount || enemyDismount ||
+    if (shouldDismount ||
         (masterInShapeshiftForm != FORM_TRAVEL && botInShapeshiftForm == FORM_TRAVEL) ||
-        (masterInShapeshiftForm != FORM_FLIGHT && botInShapeshiftForm == FORM_FLIGHT && master &&
-         !master->IsMounted()) ||
-        (masterInShapeshiftForm != FORM_FLIGHT_EPIC && botInShapeshiftForm == FORM_FLIGHT_EPIC && master &&
-         !master->IsMounted()))
+        (masterInShapeshiftForm != FORM_FLIGHT && botInShapeshiftForm == FORM_FLIGHT && master && !master->IsMounted()) ||
+        (masterInShapeshiftForm != FORM_FLIGHT_EPIC && botInShapeshiftForm == FORM_FLIGHT_EPIC && master && !master->IsMounted()))
         botAI->RemoveShapeshift();
-
-    if (enemyDismount && !bot->IsMounted())
-    {
-        LOG_DEBUG("playerbots", "Dismount travel form near enemy: {} (margin {:.2f})", bot->GetName(), enemyMargin);
-        if (bot->isMoving())
-            bot->StopMoving();
-        return true;
-    }
 
     if (shouldDismount && bot->IsMounted())
     {
-        if (enemyDismount)
-            LOG_DEBUG("playerbots", "Dismount near enemy: {} (margin {:.2f})", bot->GetName(), enemyMargin);
         Dismount();
         return true;
     }
@@ -581,55 +534,7 @@ float CheckMountStateAction::CalculateDismountDistance() const
     // a real player would be riding toward enemy mashing the charge key but the bots won't cast charge while mounted.
     bool isMelee = PlayerbotAI::IsMelee(bot);
     float dismountDistance = isMelee ? sPlayerbotAIConfig.MeleeDistance + 2.0f : sPlayerbotAIConfig.SpellDistance + 2.0f;
-    if (bot->getClass() == CLASS_WARRIOR)
-        dismountDistance = std::max(18.0f, dismountDistance);
-    if (!bot->InBattleground() && !bot->InArena())
-        dismountDistance = std::max(MIN_DISMOUNT_ENEMY_DISTANCE, dismountDistance);
-    return dismountDistance;
-}
-
-float CheckMountStateAction::GetMountedTravelLookahead() const
-{
-    // Mounted bots react every ReactDelay * 10 plus up to 200 ms of yield stagger
-    // (PlayerbotAI::GetReactDelay / PlayerbotAIBase::YieldThread). Use a state-independent
-    // prospective ground mounted speed to keep mount and dismount hysteresis.
-    uint32 const maxCheckMs = std::max<uint32>(sPlayerbotAIConfig.ReactDelay * 10, IN_MILLISECONDS) + YIELD_STAGGER_MS;
-    float const checkSeconds = static_cast<float>(maxCheckMs) / 1000.0f;
-    int32 const groundMountBonus = std::clamp<int32>(CalculateMasterMountSpeed(master), 0, 99);
-    float const stackBonus = bot->GetTotalAuraMultiplier(SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS);
-    float const nonStackBonus =
-        1.0f + (bot->GetMaxPositiveAuraModifier(SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK) / 100.0f);
-    float const mountedSpeed = BASE_RUN_SPEED * (1.0f + static_cast<float>(groundMountBonus + 1) / 100.0f) *
-                               stackBonus * nonStackBonus;
-    return mountedSpeed * checkSeconds;
-}
-
-float CheckMountStateAction::GetNearestEnemyDismountMargin(float lookahead, float scanRange) const
-{
-    float margin = scanRange + 1.0f;
-    std::vector<Unit*> targets;
-    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, scanRange);
-    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(bot, targets, check);
-    Cell::VisitObjects(bot, searcher, scanRange);
-
-    for (Unit* unit : targets)
-    {
-        Creature* creature = unit->ToCreature();
-        if (!creature || (!creature->IsHostileTo(bot) && !creature->IsInCombat()))
-            continue;
-        // Mirror Creature::CanStartAttack's vertical reach check so flying bots above ground-only
-        // packs are not forced to dismount mid-air, while ranged/flying hostiles still count.
-        if (!creature->CanFly() && bot->GetDistanceZ(creature) > CREATURE_Z_ATTACK_RANGE + creature->m_CombatDistance)
-            continue;
-        if (!creature->CanCreatureAttack(bot, true) || !bot->IsWithinLOSInMap(creature))
-            continue;
-
-        float const aggroDistance = creature->GetAggroRange(bot) + creature->m_CombatDistance;
-        float const radius = std::max(MIN_DISMOUNT_ENEMY_DISTANCE, aggroDistance + DISMOUNT_AGGRO_MARGIN) + lookahead;
-        margin = std::min(margin, bot->GetExactDist(creature) - radius);
-    }
-
-    return margin;
+    return bot->getClass() == CLASS_WARRIOR ? std::max(18.0f, dismountDistance) : dismountDistance;
 }
 
 float CheckMountStateAction::CalculateMountDistance() const

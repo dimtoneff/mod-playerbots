@@ -7161,12 +7161,6 @@ uint32 PlayerbotAI::GetReactDelay()
     if (bot->IsInCombat() || currentState == BOT_STATE_COMBAT)
         return base * 5;
 
-    // Mounted and travel-form bots need frequent checks so they dismount before reaching an enemy pack.
-    ShapeshiftForm const form = bot->GetShapeshiftForm();
-    bool const inTravelForm = form == FORM_TRAVEL || form == FORM_FLIGHT || form == FORM_FLIGHT_EPIC;
-    if ((bot->IsMounted() || inTravelForm) && bot->IsOutdoors())
-        return base * 10;
-
     // When not resting, return 10-30 times the base
     if (!bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING))
         return base * urand(10, 30);
