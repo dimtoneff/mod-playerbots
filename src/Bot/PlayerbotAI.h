@@ -25,6 +25,7 @@
 #include "SpellHistory.h"
 #include "Util.h"
 #include "WorldPacket.h"
+#include <bitset>
 #include <stack>
 #include <unordered_set>
 
@@ -362,6 +363,7 @@ public:
 
 private:
     std::map<uint16, std::string> handlers;
+    std::bitset<NUM_MSG_TYPES> _handledOpcodes;
     std::stack<WorldPacket> queue;
 };
 
@@ -419,6 +421,7 @@ public:
     void HandleBotOutgoingPacket(WorldPacket const& packet);
     void HandleMasterIncomingPacket(WorldPacket const& packet);
     void HandleMasterOutgoingPacket(WorldPacket const& packet);
+    static bool HandlesMasterOutgoingPacket(uint16 opcode);
     void HandleTeleportAck();
     bool TeleportTo(WorldLocation loc, bool resetAI = false);
     void ChangeEngine(BotState type);
@@ -546,7 +549,7 @@ public:
                   int checkStack = -1);
     bool CastSpell(uint32 spellId, Unit* target, Item* itemTarget = nullptr);
     bool CastSpell(uint32 spellId, float x, float y, float z, Item* itemTarget = nullptr);
-    bool canDispel(SpellInfo const* spellInfo, uint32 dispelType);
+    bool canDispel(SpellInfo const* spellInfo);
 
     bool CanCastVehicleSpell(uint32 spellid, Unit* target);
     bool CastVehicleSpell(uint32 spellId, Unit* target);
