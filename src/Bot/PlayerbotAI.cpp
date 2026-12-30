@@ -59,6 +59,7 @@
 #include "Unit.h"
 #include "UpdateTime.h"
 #include "Vehicle.h"
+#include "VehicleDefines.h"
 #include "WsgRouteState.h"
 #include <algorithm>
 #include <cfloat>
