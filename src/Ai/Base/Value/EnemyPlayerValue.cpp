@@ -5,6 +5,7 @@
  */
 
 #include "EnemyPlayerValue.h"
+#include "Battleground.h"
 #include "CellImpl.h"
 #include "CombatManager.h"
 #include "GridNotifiers.h"
