@@ -4690,6 +4690,12 @@ inline int strcmpi(char const* s1, char const* s2)
 }
 #endif
 
+// Temporary mod-ale compat shim; remove after 2026-12-31.
+bool PlayerbotAI::canDispel(SpellInfo const* spellInfo, uint32 dispelType)
+{
+    return spellInfo->Dispel == dispelType && canDispel(spellInfo);
+}
+
 bool PlayerbotAI::canDispel(SpellInfo const* spellInfo)
 {
     if (!spellInfo->SpellName[0])
@@ -5806,6 +5812,38 @@ Item* PlayerbotAI::FindItemInInventory(std::function<bool(ItemTemplate const*)> 
         return true;
     });
     return found;
+}
+
+// Temporary mod-ale compat shim; remove after 2026-12-31.
+Item* PlayerbotAI::FindAmmo() const
+{
+    // Get equipped ranged weapon
+    if (Item* rangedWeapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED))
+    {
+        uint32 weaponSubClass = rangedWeapon->GetTemplate()->SubClass;
+        uint32 requiredAmmoType = 0;
+
+        // Determine the correct ammo type based on the weapon
+        switch (weaponSubClass)
+        {
+            case ITEM_SUBCLASS_WEAPON_GUN:
+                requiredAmmoType = ITEM_SUBCLASS_BULLET;
+                break;
+            case ITEM_SUBCLASS_WEAPON_BOW:
+            case ITEM_SUBCLASS_WEAPON_CROSSBOW:
+                requiredAmmoType = ITEM_SUBCLASS_ARROW;
+                break;
+            default:
+                return nullptr;  // Not a ranged weapon that requires ammo
+        }
+
+        // Search inventory for the correct ammo type
+        return FindItemInInventory(
+            [requiredAmmoType](ItemTemplate const* pItemProto) -> bool
+            { return pItemProto->Class == ITEM_CLASS_PROJECTILE && pItemProto->SubClass == requiredAmmoType; });
+    }
+
+    return nullptr;  // No ranged weapon equipped
 }
 
 // Find Poison

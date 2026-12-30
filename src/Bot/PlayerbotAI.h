@@ -513,6 +513,9 @@ public:
     bool PlayEmote(uint32 emote);
     void Ping(float x, float y);
     Item* FindPoison() const;
+    [[deprecated("temporary mod-ale compat shim - no direct replacement after #3179; "
+                 "remove after 2026-12-31")]]
+    Item* FindAmmo() const;
     Item* FindBandage() const;
     Item* FindOpenableItem() const;
     Item* FindOpenJunkItem() const;
@@ -550,6 +553,9 @@ public:
     bool CastSpell(uint32 spellId, Unit* target, Item* itemTarget = nullptr);
     bool CastSpell(uint32 spellId, float x, float y, float z, Item* itemTarget = nullptr);
     bool canDispel(SpellInfo const* spellInfo);
+    [[deprecated("temporary mod-ale compat shim - check spellInfo->Dispel then call "
+                 "canDispel(SpellInfo const*); remove after 2026-12-31")]]
+    bool canDispel(SpellInfo const* spellInfo, uint32 dispelType);
 
     bool CanCastVehicleSpell(uint32 spellid, Unit* target);
     bool CastVehicleSpell(uint32 spellId, Unit* target);

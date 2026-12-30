@@ -208,6 +208,9 @@ public:
     // Account type management
     void AssignAccountTypes();
     bool IsAddClassAccount(uint32 accountId) const;
+    [[deprecated("temporary mod-ale compat shim - use IsAddClassAccount for type 2; "
+                 "remove after 2026-12-31")]]
+    bool IsAccountType(uint32 accountId, uint8 accountType) const;
 
 protected:
     void OnBotLoginInternal(Player* const bot) override;

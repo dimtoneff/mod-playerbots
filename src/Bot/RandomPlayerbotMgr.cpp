@@ -685,6 +685,26 @@ void RandomPlayerbotMgr::AssignAccountTypes()
              currentAssignments.size() - rndBotTypeAccounts.size() - addClassTypeAccounts.size());
 }
 
+// Temporary mod-ale compat shim; remove after 2026-12-31.
+// Reads cached assignments from AssignAccountTypes(); manual DB edits need .playerbots bot reload or restart.
+// Unlike the removed SQL query, returns false for unassigned (type 0) or unknown types.
+bool RandomPlayerbotMgr::IsAccountType(uint32 accountId, uint8 accountType) const
+{
+    constexpr uint8 rndBotAccountType = 1;
+    constexpr uint8 addClassAccountType = 2;
+
+    switch (accountType)
+    {
+        case rndBotAccountType:
+            return std::find(rndBotTypeAccounts.begin(), rndBotTypeAccounts.end(), accountId) !=
+                   rndBotTypeAccounts.end();
+        case addClassAccountType:
+            return IsAddClassAccount(accountId);
+        default:
+            return false;
+    }
+}
+
 bool RandomPlayerbotMgr::IsAddClassAccount(uint32 accountId) const
 {
     return std::find(addClassTypeAccounts.begin(), addClassTypeAccounts.end(), accountId) !=
