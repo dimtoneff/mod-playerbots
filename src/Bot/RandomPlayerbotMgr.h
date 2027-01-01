@@ -165,6 +165,7 @@ public:
     void Refresh(Player* bot);
     void RandomTeleportForLevel(Player* bot);
     bool RandomTeleportGrindForLevel(Player* bot);
+    void RandomTeleportForLevel(Player* bot, bool allowHearth);
     void RandomTeleportForRpg(Player* bot);
     uint32 GetMaxAllowedBotCount();
     bool ProcessBot(Player* player);
