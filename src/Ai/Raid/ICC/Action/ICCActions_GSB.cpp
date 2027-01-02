@@ -6,6 +6,7 @@
 
 #include "EquipAction.h"
 #include "GenericSpellActions.h"
+#include "GossipDef.h"
 #include "ICCActions.h"
 #include "ICCTriggers.h"
 #include "Multiplier.h"
