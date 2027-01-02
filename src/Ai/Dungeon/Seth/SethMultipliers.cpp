@@ -90,6 +90,7 @@ float TalonKingIkissControlMovementMultiplier::GetValue(Action* action)
         dynamic_cast<CastBlinkBackAction*>(action) ||
         dynamic_cast<CastDisengageAction*>(action);
 
+    // During Arcane Explosion, don't execute any movements other than breaking line of sight.
     if (!isAlwaysDisabled &&
         !dynamic_cast<MovementAction*>(action) &&
         !dynamic_cast<CastReachTargetSpellAction*>(action))
