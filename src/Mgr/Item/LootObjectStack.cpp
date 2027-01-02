@@ -8,6 +8,7 @@
 #include "ConditionMgr.h"
 #include "Group.h"
 #include "LootMgr.h"
+#include "LootStore.h"
 #include "Object.h"
 #include "ObjectAccessor.h"
 #include "PlayerbotAIConfig.h"

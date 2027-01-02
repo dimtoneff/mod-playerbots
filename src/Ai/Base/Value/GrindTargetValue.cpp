@@ -5,6 +5,7 @@
  */
 
 #include "GrindTargetValue.h"
+#include "LootStore.h"
 #include "NewRpgInfo.h"
 #include "Playerbots.h"
 #include "ReputationMgr.h"

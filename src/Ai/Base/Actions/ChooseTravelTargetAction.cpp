@@ -7,6 +7,7 @@
 #include "ChooseTravelTargetAction.h"
 #include "ChatHelper.h"
 #include "LootObjectStack.h"
+#include "LootStore.h"
 #include "Playerbots.h"
 
 bool ChooseTravelTargetAction::Execute(Event /*event*/)

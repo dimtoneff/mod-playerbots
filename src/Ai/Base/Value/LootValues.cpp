@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "LootStore.h"
 #include "LootValues.h"
 #include "Playerbots.h"
 #include "SharedValueContext.h"
