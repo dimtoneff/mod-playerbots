@@ -93,7 +93,7 @@ public:
     void InitFood();
     void InitMounts();
     void InitBags(bool destroyOld = true);
-    void ApplyEnchantAndGemsNew(bool destroyOld = true);
+    void ApplyEnchantAndGemsNew(bool destroyOld = true, bool preserveSocketedGems = false);
     void InitInstanceQuests();
     void UnbindInstance();
     void InitKeyring();

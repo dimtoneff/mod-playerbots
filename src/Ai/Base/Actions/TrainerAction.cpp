@@ -195,6 +195,7 @@ bool MaintenanceAction::Execute(Event /*event*/)
 
     botAI->TellMaster("I'm maintaining");
     PlayerbotFactory factory(bot, bot->GetLevel());
+    bool const preserveSocketedGems = IsSelfBot(bot) || (botAI->IsAltBot() && !sRandomPlayerbotMgr.IsAddclassBot(bot));
 
     if (!botAI->IsAltBot())
     {
@@ -216,7 +217,7 @@ bool MaintenanceAction::Execute(Event /*event*/)
         factory.InitGlyphs(false);
         factory.InitKeyring();
         if (bot->GetLevel() >= sPlayerbotAIConfig.MinEnchantingBotLevel)
-            factory.ApplyEnchantAndGemsNew();
+            factory.ApplyEnchantAndGemsNew(true, preserveSocketedGems);
     }
     else
     {
@@ -273,7 +274,7 @@ bool MaintenanceAction::Execute(Event /*event*/)
 
         if (sPlayerbotAIConfig.AltMaintenanceGemsEnchants &&
             bot->GetLevel() >= sPlayerbotAIConfig.MinEnchantingBotLevel)
-            factory.ApplyEnchantAndGemsNew();
+            factory.ApplyEnchantAndGemsNew(true, preserveSocketedGems);
     }
 
     // After the spells and glyphs, because InitReagents reads them.

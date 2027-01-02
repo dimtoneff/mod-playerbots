@@ -5389,7 +5389,7 @@ void PlayerbotFactory::ApplyEnchantTemplate(uint8 spec)
     // const SpellItemEnchantmentEntry* a = sSpellItemEnchantmentStore.LookupEntry(1);
 }
 
-void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
+void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/, bool preserveSocketedGems)
 {
     std::vector<uint32> curCount = GetCurrentGemsCount();
     uint8 jewelersCount = 0;
@@ -5525,6 +5525,23 @@ void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
             bool const isPrismatic = !socketColor && hasPrismaticSocket && socketIndex == firstPrismatic;
             if (!socketColor && !isPrismatic)
                 continue;
+
+            if (preserveSocketedGems)
+            {
+                uint32 const existingEnchantId = item->GetEnchantmentId(EnchantmentSlot(enchant_slot));
+                if (existingEnchantId)
+                {
+                    SpellItemEnchantmentEntry const* existingEnchant =
+                        sSpellItemEnchantmentStore.LookupEntry(existingEnchantId);
+                    uint32 const existingGemId = existingEnchant ? existingEnchant->GemID : 0;
+                    ItemTemplate const* existingGem =
+                        existingGemId ? sObjectMgr->GetItemTemplate(existingGemId) : nullptr;
+                    if (existingGem && existingGem->ItemLimitCategory == 2)
+                        ++jewelersCount;
+
+                    continue;
+                }
+            }
 
             int32 enchantIdChosen = -1;
             bool jewelersGemChosen;
