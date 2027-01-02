@@ -9,6 +9,7 @@
 #include "Chat.h"
 #include "ChatHelper.h"
 #include "Event.h"
+#include "GossipDef.h"
 #include "ItemTemplate.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"

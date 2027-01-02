@@ -89,9 +89,6 @@ constexpr float DARK_WATER_PATH_PROGRESS_EPSILON = 0.5f;
 // tan(50 degrees). Same cut as the navmesh's steep-ground tag, applied to the drop from the bot to a flee point.
 constexpr float MAX_FLEE_DROP_RATIO = 1.1917536f;
 
-// tan(50 degrees). Same cut as the navmesh's steep-ground tag, applied to the drop from the bot to a flee point.
-constexpr float MAX_FLEE_DROP_RATIO = 1.1917536f;
-
 bool IsSet(WorldPosition const& p) { return p.GetMapId() != MAPID_INVALID; }
 
 void WalkStraight(Unit* unit, Position const& to)
